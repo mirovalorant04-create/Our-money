@@ -1,295 +1,239 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+  --cream: #fffaf6;
+  --white: #ffffff;
+  --pink: #e9a6b5;
+  --pink-dark: #c8758d;
+  --pink-light: #fbe9ed;
+  --text: #493b3d;
+  --muted: #a39495;
+  --green: #719b80;
+  --border: #f1e7e4;
+  --shadow: 0 8px 28px rgba(112, 76, 81, .07);
+}
+
 * {
   box-sizing: border-box;
 }
 
-:root {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #1d2a33;
-  background: #f3f6f7;
-  font-synthesis: none;
-}
-
 body {
   margin: 0;
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  padding: 24px 17px 40px;
+  background: var(--cream);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-.app {
-  max-width: 680px;
-  margin: auto;
-  padding: 22px 16px 36px;
-}
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 8px 0 22px;
-}
-
-.eyebrow {
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  font-weight: 800;
-  color: #71818a;
-}
-
-.eyebrow.light {
-  color: #c2d1d9;
+h1, h2, h3 {
+  color: var(--text);
+  letter-spacing: -.5px;
 }
 
 h1 {
+  font-family: 'Playfair Display', serif;
   font-size: 29px;
-  margin: 4px 0;
-  color: #172b3a;
-}
-
-h1 span {
-  color: #d78b9a;
+  margin: 8px 0;
 }
 
 h2 {
-  font-size: 18px;
-  margin: 0 0 12px;
-}
-
-.panel {
-  background: white;
-  border: 1px solid #e4eaed;
-  border-radius: 18px;
-  padding: 18px;
-  margin: 12px 0;
-  box-shadow: 0 5px 20px #20374608;
-}
-
-.balance-panel {
-  background: #172b3a;
-  color: white;
-  border: 0;
-  padding: 22px;
-}
-
-.big-number {
-  font-size: 35px;
+  font-size: 19px;
   font-weight: 800;
-  letter-spacing: -1px;
-  margin: 8px 0 20px;
 }
 
-.balance-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  border-top: 1px solid #ffffff25;
-  padding-top: 15px;
-}
-
-.balance-grid span,
-.salary-card small {
-  display: block;
-  color: #bdcbd2;
-  font-size: 11px;
-}
-
-.balance-grid strong {
-  display: block;
-  font-size: 16px;
-  margin-top: 4px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin: 13px 0;
-}
-
-.field label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #52636d;
-}
-
-input,
-select {
-  width: 100%;
-  border: 1px solid #dce4e8;
-  border-radius: 11px;
-  background: #fbfcfd;
-  padding: 13px;
-  font: inherit;
+h3 {
   font-size: 15px;
-  color: #1d2a33;
-  min-height: 46px;
+  font-weight: 700;
+}
+
+p {
+  color: var(--muted);
 }
 
 button {
-  border: 0;
-  border-radius: 11px;
-  background: #1d5368;
+  border: none;
+  border-radius: 15px;
+  padding: 14px 19px;
+  background: var(--pink);
   color: white;
-  padding: 13px 16px;
-  font-weight: 750;
+  font-family: inherit;
   font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  min-height: 44px;
+  transition: .2s ease;
 }
 
-button.secondary {
-  background: #e9f0f3;
-  color: #1d5368;
+button:active {
+  transform: scale(.97);
 }
 
-button.ghost {
-  background: transparent;
-  color: #536873;
-  padding: 8px;
-}
-
-.actions {
-  display: flex;
-  gap: 9px;
-}
-
-.actions button {
-  flex: 1;
-}
-
-.muted {
-  color: #7a8991;
-}
-
-.small {
-  font-size: 11px;
-}
-
-.message {
-  font-size: 12px;
-  color: #1d6b4b;
-  min-height: 16px;
-}
-
-.separator {
-  text-align: center;
-  color: #9aa7ad;
-  font-size: 10px;
-  letter-spacing: 1px;
-  font-weight: 800;
-  margin: 20px 0;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 22px 2px 8px;
-}
-
-.section-heading h2 {
-  margin: 0;
-}
-
-.text-button {
-  background: transparent;
-  color: #1d647b;
-  padding: 5px;
-}
-
-.salary-list {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 12px 0;
-}
-
-.salary-card {
-  background: #f3f7f8;
+input, select, textarea {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--border);
   border-radius: 13px;
-  padding: 13px;
-}
-
-.salary-card span {
-  font-size: 12px;
-  color: #52636d;
-  font-weight: 700;
-}
-
-.salary-card strong {
-  display: block;
-  font-size: 20px;
-  margin: 6px 0;
-  color: #1d5368;
-}
-
-.salary-card small {
-  color: #829098;
-}
-
-.expense-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #edf1f3;
-}
-
-.expense-row:last-child {
-  border-bottom: 0;
-}
-
-.expense-title {
-  font-weight: 700;
+  padding: 12px 14px;
+  background: white;
+  color: var(--text);
+  font-family: inherit;
   font-size: 14px;
+  outline: none;
 }
 
-.expense-meta {
-  font-size: 11px;
-  color: #87949b;
-  margin-top: 4px;
+input:focus, select:focus, textarea:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px rgba(233,166,181,.15);
 }
 
-.expense-amount {
+label {
+  display: block;
+  margin: 13px 0 6px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+form, #setupPanel, #walletSetup {
+  width: 100%;
+}
+
+#setupPanel, #walletSetup, #dashboard {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+#setupPanel > *, #walletSetup > *, #dashboard > * {
+  margin-bottom: 17px;
+}
+
+#setupPanel, #walletSetup {
+  padding-top: 35px;
+}
+
+#dashboard {
+  padding-bottom: 30px;
+}
+
+#combinedBalance {
+  display: block;
+  padding: 28px 23px;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #e9a6b5, #d98fa3);
+  color: white;
+  font-size: 34px;
   font-weight: 800;
-  color: #a64d5c;
-  white-space: nowrap;
+  letter-spacing: -1.5px;
+  box-shadow: 0 12px 28px rgba(201, 117, 141, .2);
 }
 
-.delete-btn {
-  background: transparent;
-  color: #a64d5c;
-  padding: 3px 0;
-  min-height: 0;
-  font-size: 11px;
+#combinedIncome, #totalExpenses {
+  display: inline-block;
+  padding: 18px;
+  min-width: 42%;
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  background: white;
+  box-shadow: var(--shadow);
+  font-size: 19px;
+  font-weight: 800;
 }
 
-.inside {
-  margin: 0 0 8px;
+#personOneName, #personTwoName {
+  font-weight: 800;
+  color: var(--pink-dark);
 }
 
-.footnote {
-  font-size: 11px;
-  color: #819098;
-  line-height: 1.5;
-  padding: 0 5px;
+#personOneBalance, #personTwoBalance,
+#personOneIncome, #personTwoIncome {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
 }
 
-footer {
-  text-align: center;
-  color: #9aa6ac;
-  font-size: 11px;
-  margin: 25px 0 5px;
+#personOneName, #personTwoName,
+#personOneBalance, #personTwoBalance,
+#personOneIncome, #personTwoIncome {
+  display: inline-block;
+  margin: 5px;
 }
 
-@media (min-width: 600px) {
-  .app {
-    padding-top: 35px;
+#salaryMessage, #expenseMessage, #walletMessage, #authMessage {
+  color: var(--pink-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#expenseList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#expenseList > * {
+  padding: 15px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+#expenseCount {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+#periodSelect {
+  background: white;
+}
+
+#logoutBtn {
+  background: #f5e5e8;
+  color: var(--pink-dark);
+}
+
+#newPeriodBtn {
+  background: #f5e5e8;
+  color: var(--pink-dark);
+}
+
+#saveSalaryBtn, #addExpenseBtn,
+#createWalletBtn, #joinWalletBtn,
+#signupBtn, #loginBtn {
+  width: 100%;
+  margin-top: 12px;
+}
+
+#setupPanel, #walletSetup {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 25px;
+  padding: 25px 20px;
+  box-shadow: var(--shadow);
+}
+
+#dashboard h2 {
+  margin-top: 25px;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 20px 15px 35px;
   }
 
-  .panel {
-    padding: 22px;
+  h1 {
+    font-size: 27px;
+  }
+
+  #combinedBalance {
+    font-size: 30px;
+    padding: 25px 20px;
+  }
+
+  button {
+    min-height: 47px;
   }
 }
