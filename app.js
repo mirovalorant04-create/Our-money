@@ -1,14 +1,31 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
 import {
-  getAuth, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, onAuthStateChanged, signOut
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
 import {
-  getFirestore, doc, getDoc, setDoc, addDoc,
-  collection, query, orderBy, onSnapshot,
-  serverTimestamp, writeBatch, deleteDoc
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  addDoc,
+  collection,
+  query,
+  orderBy,
+  onSnapshot,
+  serverTimestamp,
+  writeBatch,
+  runTransaction,
+  deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+// YOUR FIREBASE PROJECT
 const firebaseConfig = {
   apiKey: "AIzaSyAjEp9evYUZ0DqzGYKK_2Ox_7xp6jLxtBE",
   authDomain: "our-money-1bb17.firebaseapp.com",
@@ -18,48 +35,80 @@ const firebaseConfig = {
   appId: "1:817596350439:web:94fdba90d79775f46bc742"
 };
 
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let householdId = null;
+let members = {};
+let salaries = {};
+let periods = [];
+let expenses = [];
+let selectedPeriod = "";
+
+let unsubMembers;
+let unsubPeriods;
+let unsubSalaries;
+let unsubExpenses;
 
 const money = n => new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP"
 }).format(Number(n) || 0);
 
-let auth, db, currentUser, householdId;
-let memberMap = {}, periods = [], selectedPeriod = "", expenses = [];
-let unsubPeriod, unsubExpenses, unsubMembers;
+const show = (id, visible = true) => {
+  $(id).classList.toggle("hidden", !visible);
+};
 
-const show = (id, yes = true) =>
-  $(id).classList.toggle("hidden", !yes);
+const msg = (id, value) => {
+  $(id).textContent = value;
+};
 
-const msg = (id, t) => $(id).textContent = t;
-
-const randomCode = () =>
-  crypto.randomUUID().replace(/-/g, "").slice(0, 24).toUpperCase();
-
-function cleanup() {
-  unsubPeriod?.();
-  unsubExpenses?.();
-  unsubMembers?.();
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
 
-const app = initializeApp(firebaseConfig);
-auth = getAuth(app);
-db = getFirestore(app);
+function randomCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, b =>
+    b.toString(16).padStart(2, "0")
+  ).join("").toUpperCase();
+}
+
+function cleanup() {
+  unsubMembers?.();
+  unsubPeriods?.();
+  unsubSalaries?.();
+  unsubExpenses?.();
+}
 
 $("expenseDate").value = new Date().toISOString().slice(0, 10);
 
+// AUTH
 onAuthStateChanged(auth, async user => {
+  cleanup();
   currentUser = user;
+  householdId = null;
+  members = {};
+  salaries = {};
+  periods = [];
+  expenses = [];
+  selectedPeriod = "";
+
   show("setupPanel", !user);
   show("logoutBtn", !!user);
+  show("walletSetup", false);
+  show("dashboard", false);
 
-  if (!user) {
-    show("walletSetup", false);
-    show("dashboard", false);
-    cleanup();
-    return;
-  }
+  if (!user) return;
 
   try {
     const profile = await getDoc(doc(db, "profiles", user.uid));
@@ -69,10 +118,9 @@ onAuthStateChanged(auth, async user => {
       startDashboard();
     } else {
       show("walletSetup", true);
-      show("dashboard", false);
     }
-  } catch (e) {
-    msg("walletMessage", e.message);
+  } catch (error) {
+    msg("walletMessage", error.message);
   }
 });
 
@@ -83,8 +131,8 @@ $("signupBtn").onclick = async () => {
       $("email").value.trim(),
       $("password").value
     );
-  } catch (e) {
-    msg("authMessage", e.message);
+  } catch (error) {
+    msg("authMessage", error.message);
   }
 };
 
@@ -95,13 +143,14 @@ $("loginBtn").onclick = async () => {
       $("email").value.trim(),
       $("password").value
     );
-  } catch (e) {
-    msg("authMessage", e.message);
+  } catch (error) {
+    msg("authMessage", error.message);
   }
 };
 
 $("logoutBtn").onclick = () => signOut(auth);
 
+// CREATE SHARED WALLET
 $("createWalletBtn").onclick = async () => {
   const name = $("displayName").value.trim();
 
@@ -112,17 +161,18 @@ $("createWalletBtn").onclick = async () => {
 
   try {
     const code = randomCode();
-    const hRef = doc(collection(db, "households"));
+    const householdRef = doc(collection(db, "households"));
     const batch = writeBatch(db);
 
-    batch.set(hRef, {
+    batch.set(householdRef, {
       ownerUid: currentUser.uid,
+      partnerUid: null,
       inviteCode: code,
       createdAt: serverTimestamp()
     });
 
     batch.set(
-      doc(db, "households", hRef.id, "members", currentUser.uid),
+      doc(db, "households", householdRef.id, "members", currentUser.uid),
       {
         name,
         email: currentUser.email,
@@ -131,27 +181,32 @@ $("createWalletBtn").onclick = async () => {
     );
 
     batch.set(doc(db, "invites", code), {
-      householdId: hRef.id,
+      householdId: householdRef.id,
       createdAt: serverTimestamp()
     });
 
     batch.set(doc(db, "profiles", currentUser.uid), {
       name,
-      householdId: hRef.id
+      householdId: householdRef.id
     });
 
     await batch.commit();
 
-    alert("Your invite code is: " + code +
-      "\nSend this code privately to your partner.");
+    householdId = householdRef.id;
 
-    householdId = hRef.id;
+    alert(
+      "Your invite code is:\n\n" + code +
+      "\n\nSend this privately to your partner."
+    );
+
     startDashboard();
-  } catch (e) {
-    msg("walletMessage", e.message);
+
+  } catch (error) {
+    msg("walletMessage", error.message);
   }
 };
 
+// JOIN WALLET
 $("joinWalletBtn").onclick = async () => {
   const name = $("displayName").value.trim();
   const code = $("inviteCode").value.trim().toUpperCase();
@@ -162,38 +217,63 @@ $("joinWalletBtn").onclick = async () => {
   }
 
   try {
-    const inv = await getDoc(doc(db, "invites", code));
+    const inviteRef = doc(db, "invites", code);
+    const profileRef = doc(db, "profiles", currentUser.uid);
 
-    if (!inv.exists()) {
-      throw new Error("Invite code not found.");
-    }
+    await runTransaction(db, async transaction => {
+      const inviteSnap = await transaction.get(inviteRef);
 
-    const hid = inv.data().householdId;
-    const batch = writeBatch(db);
-
-    batch.set(
-      doc(db, "households", hid, "members", currentUser.uid),
-      {
-        name,
-        email: currentUser.email,
-        joinedAt: serverTimestamp()
+      if (!inviteSnap.exists()) {
+        throw new Error("Invalid invite code.");
       }
-    );
 
-    batch.set(doc(db, "profiles", currentUser.uid), {
-      name,
-      householdId: hid
+      const hid = inviteSnap.data().householdId;
+      const householdRef = doc(db, "households", hid);
+      const householdSnap = await transaction.get(householdRef);
+
+      if (!householdSnap.exists()) {
+        throw new Error("Wallet not found.");
+      }
+
+      const household = householdSnap.data();
+
+      if (household.ownerUid === currentUser.uid) {
+        throw new Error("You already own this wallet.");
+      }
+
+      if (household.partnerUid) {
+        throw new Error("This wallet already has two members.");
+      }
+
+      transaction.update(householdRef, {
+        partnerUid: currentUser.uid
+      });
+
+      transaction.set(
+        doc(db, "households", hid, "members", currentUser.uid),
+        {
+          name,
+          email: currentUser.email,
+          joinedAt: serverTimestamp()
+        }
+      );
+
+      transaction.set(profileRef, {
+        name,
+        householdId: hid
+      });
     });
 
-    await batch.commit();
-
-    householdId = hid;
+    const profile = await getDoc(profileRef);
+    householdId = profile.data().householdId;
     startDashboard();
-  } catch (e) {
-    msg("walletMessage", e.message);
+
+  } catch (error) {
+    msg("walletMessage", error.message);
   }
 };
 
+// DASHBOARD
 function startDashboard() {
   show("walletSetup", false);
   show("dashboard", true);
@@ -202,44 +282,45 @@ function startDashboard() {
 
   unsubMembers = onSnapshot(
     collection(db, "households", householdId, "members"),
-    snap => {
-      memberMap = {};
+    snapshot => {
+      members = {};
 
-      snap.forEach(d => {
-        memberMap[d.id] = d.data();
+      snapshot.forEach(item => {
+        members[item.id] = item.data();
       });
 
-      const members = Object.entries(memberMap);
+      const list = Object.entries(members);
 
       $("personOneName").textContent =
-        members[0]?.[1].name || "Person 1";
+        list[0]?.[1].name || "Person 1";
 
       $("personTwoName").textContent =
-        members[1]?.[1].name || "Person 2";
+        list[1]?.[1].name || "Person 2";
 
-      $("spenderSelect").innerHTML = members.map(([uid, m]) =>
-        `<option value="${uid}">${escapeHtml(m.name)}</option>`
+      $("spenderSelect").innerHTML = list.map(([uid, member]) =>
+        `<option value="${uid}">${escapeHtml(member.name)}</option>`
       ).join("");
 
       render();
-    }
+    },
+    error => alert(error.message)
   );
 
-  unsubPeriod?.();
+  unsubPeriods?.();
 
-  unsubPeriod = onSnapshot(
+  unsubPeriods = onSnapshot(
     query(
       collection(db, "households", householdId, "periods"),
       orderBy("createdAt", "desc")
     ),
-    snap => {
-      periods = snap.docs.map(d => ({
-        id: d.id,
-        ...d.data()
+    snapshot => {
+      periods = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
       }));
 
       if (!periods.length) {
-        createPeriod(true);
+        createPeriod();
         return;
       }
 
@@ -252,14 +333,116 @@ function startDashboard() {
       ).join("");
 
       $("periodSelect").value = selectedPeriod;
+
+      watchSalaries();
       watchExpenses();
       render();
-    }
+    },
+    error => alert(error.message)
   );
 }
 
+// CUT-OFF
+async function createPeriod() {
+  const label = prompt(
+    "Cut-off label (example: January 1–15, 2027):"
+  );
+
+  if (!label?.trim()) return;
+
+  try {
+    const ref = await addDoc(
+      collection(db, "households", householdId, "periods"),
+      {
+        label: label.trim(),
+        createdAt: serverTimestamp()
+      }
+    );
+
+    selectedPeriod = ref.id;
+
+  } catch (error) {
+    msg("salaryMessage", error.message);
+  }
+}
+
+$("newPeriodBtn").onclick = createPeriod;
+
+$("periodSelect").onchange = event => {
+  selectedPeriod = event.target.value;
+  watchSalaries();
+  watchExpenses();
+  render();
+};
+
+// INDIVIDUAL SALARIES
+function watchSalaries() {
+  unsubSalaries?.();
+  salaries = {};
+
+  if (!selectedPeriod) return;
+
+  unsubSalaries = onSnapshot(
+    collection(
+      db,
+      "households",
+      householdId,
+      "periods",
+      selectedPeriod,
+      "salaries"
+    ),
+    snapshot => {
+      salaries = {};
+
+      snapshot.forEach(item => {
+        salaries[item.id] = Number(item.data().amount) || 0;
+      });
+
+      render();
+    },
+    error => alert(error.message)
+  );
+}
+
+$("saveSalaryBtn").onclick = async () => {
+  const amount = Number($("salaryAmount").value);
+
+  if (!Number.isFinite(amount) || amount < 0) {
+    msg("salaryMessage", "Enter a valid salary amount.");
+    return;
+  }
+
+  try {
+    await setDoc(
+      doc(
+        db,
+        "households",
+        householdId,
+        "periods",
+        selectedPeriod,
+        "salaries",
+        currentUser.uid
+      ),
+      {
+        amount,
+        updatedAt: serverTimestamp()
+      }
+    );
+
+    $("salaryAmount").value = "";
+    msg("salaryMessage", "Salary saved and synced.");
+
+  } catch (error) {
+    msg("salaryMessage", error.message);
+  }
+};
+
+// EXPENSES
 function watchExpenses() {
   unsubExpenses?.();
+  expenses = [];
+
+  if (!selectedPeriod) return;
 
   unsubExpenses = onSnapshot(
     query(
@@ -273,79 +456,17 @@ function watchExpenses() {
       ),
       orderBy("date", "desc")
     ),
-    snap => {
-      expenses = snap.docs.map(d => ({
-        id: d.id,
-        ...d.data()
+    snapshot => {
+      expenses = snapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data()
       }));
 
       render();
-    }
+    },
+    error => alert(error.message)
   );
 }
-
-async function createPeriod(silent = false) {
-  const label = prompt(
-    "Cut-off label (example: January 1–15, 2027):"
-  );
-
-  if (!label) {
-    if (!silent) msg("salaryMessage", "Cut-off not created.");
-    return;
-  }
-
-  try {
-    const ref = await addDoc(
-      collection(db, "households", householdId, "periods"),
-      {
-        label,
-        createdAt: serverTimestamp(),
-        salaries: {}
-      }
-    );
-
-    selectedPeriod = ref.id;
-  } catch (e) {
-    msg("salaryMessage", e.message);
-  }
-}
-
-$("newPeriodBtn").onclick = () => createPeriod();
-
-$("periodSelect").onchange = e => {
-  selectedPeriod = e.target.value;
-  watchExpenses();
-  render();
-};
-
-$("saveSalaryBtn").onclick = async () => {
-  const amount = Number($("salaryAmount").value);
-
-  if (!Number.isFinite(amount) || amount < 0) {
-    msg("salaryMessage", "Enter a valid salary amount.");
-    return;
-  }
-
-  try {
-    const p = periods.find(x => x.id === selectedPeriod);
-
-    const salaries = {
-      ...(p?.salaries || {}),
-      [currentUser.uid]: amount
-    };
-
-    await setDoc(
-      doc(db, "households", householdId, "periods", selectedPeriod),
-      { salaries },
-      { merge: true }
-    );
-
-    $("salaryAmount").value = "";
-    msg("salaryMessage", "Salary saved and synced.");
-  } catch (e) {
-    msg("salaryMessage", e.message);
-  }
-};
 
 $("addExpenseBtn").onclick = async () => {
   const description = $("expenseDescription").value.trim();
@@ -359,12 +480,11 @@ $("addExpenseBtn").onclick = async () => {
     !Number.isFinite(amount) ||
     amount <= 0
   ) {
-    msg("expenseMessage",
-      "Add a description, valid amount, and date.");
+    msg("expenseMessage", "Enter a description, amount, and date.");
     return;
   }
 
-  if (!memberMap[spenderUid]) {
+  if (!members[spenderUid]) {
     msg("expenseMessage", "Select a valid member.");
     return;
   }
@@ -383,7 +503,7 @@ $("addExpenseBtn").onclick = async () => {
         description,
         amount,
         spenderUid,
-        spenderName: memberMap[spenderUid].name,
+        spenderName: members[spenderUid].name,
         date,
         createdBy: currentUser.uid,
         createdAt: serverTimestamp()
@@ -393,75 +513,76 @@ $("addExpenseBtn").onclick = async () => {
     $("expenseDescription").value = "";
     $("expenseAmount").value = "";
     msg("expenseMessage", "Expense added and synced.");
-  } catch (e) {
-    msg("expenseMessage", e.message);
+
+  } catch (error) {
+    msg("expenseMessage", error.message);
   }
 };
 
+// DISPLAY TOTALS
 function render() {
   if (!periods.length || !selectedPeriod) return;
 
-  const p = periods.find(x => x.id === selectedPeriod);
-  if (!p) return;
-
-  const salaries = p.salaries || {};
+  const list = Object.entries(members);
   const spent = {};
-  let total = 0;
+  let totalExpenses = 0;
 
-  expenses.forEach(e => {
-    const a = Number(e.amount) || 0;
-    total += a;
-    spent[e.spenderUid] = (spent[e.spenderUid] || 0) + a;
+  expenses.forEach(expense => {
+    const amount = Number(expense.amount) || 0;
+    totalExpenses += amount;
+
+    spent[expense.spenderUid] =
+      (spent[expense.spenderUid] || 0) + amount;
   });
 
-  const members = Object.entries(memberMap);
-
-  const incomes = members.map(([uid]) =>
-    Number(salaries[uid]) || 0
+  const combinedIncome = list.reduce(
+    (sum, [uid]) => sum + (salaries[uid] || 0),
+    0
   );
 
-  const combinedIncome = incomes.reduce((a, b) => a + b, 0);
-  const combinedBalance = combinedIncome - total;
-
   $("combinedIncome").textContent = money(combinedIncome);
-  $("totalExpenses").textContent = money(total);
-  $("combinedBalance").textContent = money(combinedBalance);
+  $("totalExpenses").textContent = money(totalExpenses);
+  $("combinedBalance").textContent =
+    money(combinedIncome - totalExpenses);
 
-  members.slice(0, 2).forEach(([uid, m], i) => {
-    const income = Number(salaries[uid]) || 0;
+  list.slice(0, 2).forEach(([uid, member], index) => {
+    const income = salaries[uid] || 0;
     const balance = income - (spent[uid] || 0);
-    const person = i === 0 ? "One" : "Two";
+    const person = index === 0 ? "One" : "Two";
 
-    $(`person${person}Name`).textContent = m.name;
+    $(`person${person}Name`).textContent = member.name;
     $(`person${person}Income`).textContent =
       "Income: " + money(income);
     $(`person${person}Balance`).textContent = money(balance);
   });
 
-  $("expenseCount").textContent = expenses.length + " item(s)";
+  $("expenseCount").textContent =
+    expenses.length + " item(s)";
 
   $("expenseList").innerHTML = expenses.length
-    ? expenses.map(e => `
+    ? expenses.map(expense => `
       <div class="expense-row">
         <div>
           <div class="expense-title">
-            ${escapeHtml(e.description)}
+            ${escapeHtml(expense.description)}
           </div>
           <div class="expense-meta">
-            ${escapeHtml(e.date)} · Paid by
-            ${escapeHtml(e.spenderName || "Member")}
+            ${escapeHtml(expense.date)} · Paid by
+            ${escapeHtml(expense.spenderName || "Member")}
           </div>
-          <button class="delete-btn" data-delete="${e.id}">
+          <button class="delete-btn" data-delete="${escapeHtml(expense.id)}">
             Delete
           </button>
         </div>
-        <div class="expense-amount">−${money(e.amount)}</div>
+        <div class="expense-amount">
+          −${money(expense.amount)}
+        </div>
       </div>
     `).join("")
     : '<p class="muted">No expenses yet.</p>';
 
-  document.querySelectorAll("[data-delete]").forEach(b => {
-    b.onclick = async () => {
+  document.querySelectorAll("[data-delete]").forEach(button => {
+    button.onclick = async () => {
       if (!confirm("Delete this expense?")) return;
 
       try {
@@ -473,31 +594,17 @@ function render() {
             "periods",
             selectedPeriod,
             "expenses",
-            b.dataset.delete
+            button.dataset.delete
           )
         );
-      } catch (e) {
-        alert(e.message);
+      } catch (error) {
+        alert(error.message);
       }
     };
   });
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-}
-
-if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
+// SERVICE WORKER
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
