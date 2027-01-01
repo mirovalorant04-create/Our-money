@@ -28,7 +28,7 @@ import {
 
 // FIREBASE CONFIGURATION
 const firebaseConfig = {
-  apiKey: "AIzaSyAjEp9evYUZ0qDqzGYKK_2Ox_7xp6jLxtBE",
+  apiKey: "AIzaSyAjEp9evYUZ0DqzGYKK_2Ox_7xp6jLxtBE",
   authDomain: "our-money-1bb17.firebaseapp.com",
   projectId: "our-money-1bb17",
   storageBucket: "our-money-1bb17.firebasestorage.app",
@@ -83,7 +83,8 @@ function friendlyError(error) {
     "auth/wrong-password": "Incorrect password. Please reset your password.",
     "auth/missing-password": "Please enter your password.",
     "auth/too-many-requests": "Too many attempts. Please try again later.",
-    "auth/network-request-failed": "Network error. Please check your internet connection."
+    "auth/network-request-failed": "Network error. Please check your internet connection.",
+    "auth/api-key-not-valid": "Firebase API key is invalid. Please check your Firebase configuration."
   };
 
   return errors[error.code] || error.message;
