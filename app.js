@@ -5,6 +5,7 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -25,9 +26,9 @@ import {
   deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// YOUR FIREBASE PROJECT
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
-  apiKey: "AIzaSyAjEp9evYUZ0DqzGYKK_2Ox_7xp6jLxtBE",
+  apiKey: "AIzaSyAjEp9evYUZ0qDqzGYKK_2Ox_7xp6jLxtBE",
   authDomain: "our-money-1bb17.firebaseapp.com",
   projectId: "our-money-1bb17",
   storageBucket: "our-money-1bb17.firebasestorage.app",
@@ -38,6 +39,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
@@ -53,18 +55,39 @@ let unsubPeriods;
 let unsubSalaries;
 let unsubExpenses;
 
+// HELPERS
 const money = n => new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP"
 }).format(Number(n) || 0);
 
 const show = (id, visible = true) => {
-  $(id).classList.toggle("hidden", !visible);
+  const element = $(id);
+  if (!element) return;
+
+  element.hidden = !visible;
+  element.classList.toggle("hidden", !visible);
 };
 
 const msg = (id, value) => {
-  $(id).textContent = value;
+  if ($(id)) $(id).textContent = value;
 };
+
+function friendlyError(error) {
+  const errors = {
+    "auth/invalid-email": "Please enter a valid email address.",
+    "auth/email-already-in-use": "This email is already registered. Please log in or reset your password.",
+    "auth/weak-password": "Your password must be at least 6 characters.",
+    "auth/invalid-credential": "Incorrect email or password. Try resetting your password.",
+    "auth/user-not-found": "No account found with this email.",
+    "auth/wrong-password": "Incorrect password. Please reset your password.",
+    "auth/missing-password": "Please enter your password.",
+    "auth/too-many-requests": "Too many attempts. Please try again later.",
+    "auth/network-request-failed": "Network error. Please check your internet connection."
+  };
+
+  return errors[error.code] || error.message;
+}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, c => ({
@@ -90,11 +113,47 @@ function cleanup() {
   unsubExpenses?.();
 }
 
+// FORGOT PASSWORD BUTTON
+const forgotButton = document.createElement("button");
+forgotButton.type = "button";
+forgotButton.id = "forgotPasswordBtn";
+forgotButton.textContent = "Forgot password?";
+forgotButton.className = "secondary-button";
+forgotButton.style.marginTop = "10px";
+forgotButton.style.background = "transparent";
+forgotButton.style.border = "none";
+forgotButton.style.color = "#B8798B";
+
+$("loginBtn").insertAdjacentElement("afterend", forgotButton);
+
+forgotButton.onclick = async () => {
+  const email = $("email").value.trim();
+
+  if (!email) {
+    msg("authMessage", "Please enter your email first.");
+    $("email").focus();
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+
+    msg(
+      "authMessage",
+      "Password reset email sent! Check your inbox and follow the instructions."
+    );
+
+  } catch (error) {
+    msg("authMessage", friendlyError(error));
+  }
+};
+
 $("expenseDate").value = new Date().toISOString().slice(0, 10);
 
-// AUTH
+// AUTHENTICATION
 onAuthStateChanged(auth, async user => {
   cleanup();
+
   currentUser = user;
   householdId = null;
   members = {};
@@ -111,7 +170,9 @@ onAuthStateChanged(auth, async user => {
   if (!user) return;
 
   try {
-    const profile = await getDoc(doc(db, "profiles", user.uid));
+    const profile = await getDoc(
+      doc(db, "profiles", user.uid)
+    );
 
     if (profile.exists() && profile.data().householdId) {
       householdId = profile.data().householdId;
@@ -119,36 +180,86 @@ onAuthStateChanged(auth, async user => {
     } else {
       show("walletSetup", true);
     }
+
   } catch (error) {
-    msg("walletMessage", error.message);
+    show("walletSetup", true);
+    msg("walletMessage", friendlyError(error));
   }
 });
 
+// CREATE ACCOUNT
 $("signupBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    msg("authMessage", "Please enter your email and password.");
+    return;
+  }
+
+  if (password.length < 6) {
+    msg("authMessage", "Password must be at least 6 characters.");
+    return;
+  }
+
   try {
+    msg("authMessage", "Creating your account...");
+
     await createUserWithEmailAndPassword(
       auth,
-      $("email").value.trim(),
-      $("password").value
+      email,
+      password
     );
+
+    msg("authMessage", "Account created successfully!");
+
   } catch (error) {
-    msg("authMessage", error.message);
+    if (error.code === "auth/email-already-in-use") {
+      msg(
+        "authMessage",
+        "This email is already registered. Please use Log in or Forgot password."
+      );
+    } else {
+      msg("authMessage", friendlyError(error));
+    }
   }
 };
 
+// LOGIN
 $("loginBtn").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    msg("authMessage", "Please enter your email and password.");
+    return;
+  }
+
   try {
+    msg("authMessage", "Logging in...");
+
     await signInWithEmailAndPassword(
       auth,
-      $("email").value.trim(),
-      $("password").value
+      email,
+      password
     );
+
+    msg("authMessage", "");
+
   } catch (error) {
-    msg("authMessage", error.message);
+    msg("authMessage", friendlyError(error));
   }
 };
 
-$("logoutBtn").onclick = () => signOut(auth);
+// LOGOUT
+$("logoutBtn").onclick = async () => {
+  try {
+    cleanup();
+    await signOut(auth);
+  } catch (error) {
+    alert(friendlyError(error));
+  }
+};
 
 // CREATE SHARED WALLET
 $("createWalletBtn").onclick = async () => {
@@ -202,7 +313,7 @@ $("createWalletBtn").onclick = async () => {
     startDashboard();
 
   } catch (error) {
-    msg("walletMessage", error.message);
+    msg("walletMessage", friendlyError(error));
   }
 };
 
@@ -266,10 +377,11 @@ $("joinWalletBtn").onclick = async () => {
 
     const profile = await getDoc(profileRef);
     householdId = profile.data().householdId;
+
     startDashboard();
 
   } catch (error) {
-    msg("walletMessage", error.message);
+    msg("walletMessage", friendlyError(error));
   }
 };
 
@@ -303,7 +415,7 @@ function startDashboard() {
 
       render();
     },
-    error => alert(error.message)
+    error => alert(friendlyError(error))
   );
 
   unsubPeriods?.();
@@ -338,11 +450,11 @@ function startDashboard() {
       watchExpenses();
       render();
     },
-    error => alert(error.message)
+    error => alert(friendlyError(error))
   );
 }
 
-// CUT-OFF
+// CREATE CUTOFF
 async function createPeriod() {
   const label = prompt(
     "Cut-off label (example: January 1–15, 2027):"
@@ -362,7 +474,7 @@ async function createPeriod() {
     selectedPeriod = ref.id;
 
   } catch (error) {
-    msg("salaryMessage", error.message);
+    msg("salaryMessage", friendlyError(error));
   }
 }
 
@@ -375,7 +487,7 @@ $("periodSelect").onchange = event => {
   render();
 };
 
-// INDIVIDUAL SALARIES
+// WATCH SALARIES
 function watchSalaries() {
   unsubSalaries?.();
   salaries = {};
@@ -400,14 +512,20 @@ function watchSalaries() {
 
       render();
     },
-    error => alert(error.message)
+    error => alert(friendlyError(error))
   );
 }
 
+// SAVE SALARY
 $("saveSalaryBtn").onclick = async () => {
   const amount = Number($("salaryAmount").value);
 
-  if (!Number.isFinite(amount) || amount < 0) {
+  if (!selectedPeriod) {
+    msg("salaryMessage", "Please create or select a cutoff first.");
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
     msg("salaryMessage", "Enter a valid salary amount.");
     return;
   }
@@ -433,11 +551,11 @@ $("saveSalaryBtn").onclick = async () => {
     msg("salaryMessage", "Salary saved and synced.");
 
   } catch (error) {
-    msg("salaryMessage", error.message);
+    msg("salaryMessage", friendlyError(error));
   }
 };
 
-// EXPENSES
+// WATCH EXPENSES
 function watchExpenses() {
   unsubExpenses?.();
   expenses = [];
@@ -464,15 +582,21 @@ function watchExpenses() {
 
       render();
     },
-    error => alert(error.message)
+    error => alert(friendlyError(error))
   );
 }
 
+// ADD EXPENSE
 $("addExpenseBtn").onclick = async () => {
   const description = $("expenseDescription").value.trim();
   const amount = Number($("expenseAmount").value);
   const spenderUid = $("spenderSelect").value;
   const date = $("expenseDate").value;
+
+  if (!selectedPeriod) {
+    msg("expenseMessage", "Please create or select a cutoff first.");
+    return;
+  }
 
   if (
     !description ||
@@ -512,10 +636,11 @@ $("addExpenseBtn").onclick = async () => {
 
     $("expenseDescription").value = "";
     $("expenseAmount").value = "";
+
     msg("expenseMessage", "Expense added and synced.");
 
   } catch (error) {
-    msg("expenseMessage", error.message);
+    msg("expenseMessage", friendlyError(error));
   }
 };
 
@@ -598,7 +723,7 @@ function render() {
           )
         );
       } catch (error) {
-        alert(error.message);
+        alert(friendlyError(error));
       }
     };
   });
