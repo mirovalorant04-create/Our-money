@@ -7,275 +7,291 @@
   <meta name="theme-color" content="#fffaf6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Our Money">
 
-  <title>Our Money ♡</title>
+  <title>Our Money</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css?v=8">
 </head>
 
 <body>
 
-  <main class="app-container">
-
-    <header class="app-header">
-      <div>
-        <p class="eyebrow">A LITTLE SPACE FOR US</p>
-        <h1>Our Money<span>♡</span></h1>
-        <p class="subtitle">Building our little future together.</p>
-      </div>
-
-      <button id="logoutBtn" class="logout-button" type="button">
-        Log out
-      </button>
-    </header>
+  <main>
 
     <!-- LOGIN / SIGN UP -->
-    <section id="setupPanel" class="panel">
-      <div class="welcome-card">
-        <p class="eyebrow">WELCOME HOME</p>
-        <h2>Money feels better<br>when shared.</h2>
-        <p>Keep track of your finances, together.</p>
+    <section id="setupPanel">
+
+      <div style="text-align:center; margin-bottom:28px;">
+        <div style="font-size:38px; margin-bottom:8px;">♡</div>
+        <h1>Our Money</h1>
+        <p style="margin-top:4px;">A little space for our shared dreams.</p>
       </div>
 
-      <div class="form-card">
+      <h2>Welcome back</h2>
+      <p>Sign in to your shared wallet.</p>
 
-        <label for="email">Email address</label>
-        <input
-          id="email"
-          type="email"
-          placeholder="Enter your email"
-          autocomplete="email"
-        >
+      <label for="email">Email address</label>
+      <input
+        id="email"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="email"
+      >
 
-        <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          placeholder="Enter your password"
-          autocomplete="current-password"
-        >
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+      >
 
-        <button id="loginBtn" type="button" class="primary-button">
-          Log in
-        </button>
+      <button id="loginBtn" type="button">Log In</button>
 
-        <button id="forgotPasswordBtn" type="button" class="secondary-button">
-          Forgot password?
-        </button>
+      <button
+        id="forgotPasswordBtn"
+        type="button"
+        style="width:100%; background:#fbe9ed; color:#c8758d; margin-top:10px;"
+      >
+        Forgot password?
+      </button>
 
-        <button id="signupBtn" type="button" class="secondary-button">
-          Create an account
-        </button>
+      <button
+        id="signupBtn"
+        type="button"
+        style="width:100%; margin-top:10px;"
+      >
+        Create Account
+      </button>
 
-        <p id="authMessage" class="message"></p>
-      </div>
+      <p id="authMessage" style="text-align:center;"></p>
+
+      <p style="text-align:center; font-size:11px; margin-top:25px;">
+        Made with love ♡
+      </p>
+
     </section>
+
 
     <!-- WALLET SETUP -->
-    <section id="walletSetup" class="panel" hidden>
+    <section id="walletSetup" hidden>
 
-      <div class="section-heading">
-        <p class="eyebrow">YOUR SHARED SPACE</p>
-        <h2>Let's set up<br>your wallet.</h2>
-        <p>Create a wallet or join an existing one.</p>
+      <div style="text-align:center; margin-bottom:25px;">
+        <div style="font-size:35px;">♡</div>
+        <h1>Our Shared Wallet</h1>
+        <p>Let's start managing our money together.</p>
       </div>
 
-      <div class="form-card">
+      <h2>Create your wallet</h2>
 
-        <label for="displayName">Your name</label>
-        <input
-          id="displayName"
-          type="text"
-          placeholder="Enter your name"
-        >
+      <label for="displayName">Your name</label>
+      <input
+        id="displayName"
+        type="text"
+        placeholder="Enter your name"
+      >
 
-        <button id="createWalletBtn" type="button" class="primary-button">
-          Create our wallet
-        </button>
+      <button id="createWalletBtn" type="button">
+        Create Shared Wallet
+      </button>
 
-        <div class="divider-text">OR JOIN A WALLET</div>
-
-        <label for="inviteCode">Invite code</label>
-        <input
-          id="inviteCode"
-          type="text"
-          placeholder="Enter invite code"
-        >
-
-        <button id="joinWalletBtn" type="button" class="secondary-button">
-          Join wallet
-        </button>
-
-        <p id="walletMessage" class="message"></p>
+      <div style="text-align:center; margin:20px 0;">
+        <p>— or join an existing wallet —</p>
       </div>
+
+      <label for="inviteCode">Invitation code</label>
+      <input
+        id="inviteCode"
+        type="text"
+        placeholder="Enter invitation code"
+      >
+
+      <button id="joinWalletBtn" type="button">
+        Join Wallet
+      </button>
+
+      <p id="walletMessage"></p>
+
     </section>
 
+
     <!-- DASHBOARD -->
-    <section id="dashboard" class="panel" hidden>
+    <section id="dashboard" hidden>
 
-      <div class="dashboard-heading">
-        <p class="eyebrow">OUR LITTLE FINANCIAL HOME</p>
-        <h2>Our dashboard ♡</h2>
-      </div>
-
-      <div class="balance-card">
-        <p class="card-label">COMBINED BALANCE</p>
-        <h2 id="combinedBalance">₱0.00</h2>
-
-        <div class="balance-details">
+      <header style="margin-bottom:25px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <p>Total income</p>
-            <strong id="combinedIncome">₱0.00</strong>
+            <p style="margin:0;">OUR SHARED WALLET</p>
+            <h1 style="margin-top:2px;">Our Money ♡</h1>
           </div>
 
-          <div>
-            <p>Total expenses</p>
-            <strong id="totalExpenses">₱0.00</strong>
-          </div>
+          <button
+            id="logoutBtn"
+            type="button"
+            style="padding:10px 15px;"
+          >
+            Log Out
+          </button>
         </div>
+      </header>
+
+
+      <!-- TOTAL BALANCE -->
+      <div style="margin-bottom:20px;">
+        <p style="margin-bottom:7px;">Combined balance</p>
+        <div id="combinedBalance">₱0.00</div>
       </div>
 
-      <div class="section-title">
-        <div>
-          <p class="eyebrow">OUR SAVINGS JOURNEY</p>
-          <h3>Our people</h3>
-        </div>
-      </div>
 
-      <div class="people-grid">
+      <!-- INCOME AND EXPENSES -->
+      <div style="display:flex; gap:12px; margin-bottom:25px;">
 
-        <div class="person-card">
-          <div class="person-icon">♡</div>
-          <h3 id="personOneName">Person 1</h3>
-          <p>Remaining balance</p>
-          <strong id="personOneBalance">₱0.00</strong>
-          <p>Income</p>
-          <strong id="personOneIncome">₱0.00</strong>
+        <div style="flex:1;">
+          <p style="margin-bottom:7px;">Total income</p>
+          <div id="combinedIncome">₱0.00</div>
         </div>
 
-        <div class="person-card">
-          <div class="person-icon">♡</div>
-          <h3 id="personTwoName">Person 2</h3>
-          <p>Remaining balance</p>
-          <strong id="personTwoBalance">₱0.00</strong>
-          <p>Income</p>
-          <strong id="personTwoIncome">₱0.00</strong>
+        <div style="flex:1;">
+          <p style="margin-bottom:7px;">Expenses</p>
+          <div id="totalExpenses">₱0.00</div>
         </div>
 
       </div>
 
-      <div class="section-title">
-        <div>
-          <p class="eyebrow">PAYDAY TRACKER</p>
-          <h3>Our cutoff</h3>
-        </div>
-      </div>
 
-      <div class="form-card">
+      <!-- CUTOFF / PERIOD -->
+      <div style="background:white; padding:18px; border-radius:20px; border:1px solid #f1e7e4;">
 
-        <button id="newPeriodBtn" type="button" class="secondary-button">
-          + Create new cutoff
-        </button>
+        <h2>Current cutoff</h2>
 
-        <label for="periodSelect">Select cutoff</label>
+        <label for="periodSelect">Select period</label>
         <select id="periodSelect">
-          <option value="">Select a cutoff</option>
+          <option value="">Select cutoff</option>
         </select>
 
+        <button
+          id="newPeriodBtn"
+          type="button"
+          style="width:100%; margin-top:12px;"
+        >
+          + New Cutoff
+        </button>
+
       </div>
 
-      <div class="section-title">
-        <div>
-          <p class="eyebrow">INCOME TRACKER</p>
-          <h3>Record salary</h3>
+
+      <!-- MEMBERS -->
+      <h2>Our savings</h2>
+
+      <div style="display:flex; flex-direction:column; gap:12px;">
+
+        <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px;">
+          <p style="margin:0;">PERSON ONE</p>
+          <h3 id="personOneName">Member 1</h3>
+          <p style="margin-bottom:4px;">Balance</p>
+          <div id="personOneBalance">₱0.00</div>
+          <p style="margin-bottom:4px;">Income</p>
+          <div id="personOneIncome">₱0.00</div>
         </div>
+
+        <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px;">
+          <p style="margin:0;">PERSON TWO</p>
+          <h3 id="personTwoName">Member 2</h3>
+          <p style="margin-bottom:4px;">Balance</p>
+          <div id="personTwoBalance">₱0.00</div>
+          <p style="margin-bottom:4px;">Income</p>
+          <div id="personTwoIncome">₱0.00</div>
+        </div>
+
       </div>
 
-      <div class="form-card">
 
-        <label for="salaryAmount">Salary amount (₱)</label>
+      <!-- ADD SALARY -->
+      <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px; margin-top:25px;">
+
+        <h2>Add salary</h2>
+        <p>Record your income for this cutoff.</p>
+
+        <label for="salaryAmount">Salary amount</label>
         <input
           id="salaryAmount"
           type="number"
-          min="0"
-          step="0.01"
-          placeholder="0.00"
+          inputmode="decimal"
+          placeholder="₱0.00"
         >
 
-        <button id="saveSalaryBtn" type="button" class="primary-button">
-          Save salary
+        <button id="saveSalaryBtn" type="button">
+          Save Salary
         </button>
 
-        <p id="salaryMessage" class="message"></p>
+        <p id="salaryMessage"></p>
+
       </div>
 
-      <div class="section-title">
-        <div>
-          <p class="eyebrow">SPENDING TRACKER</p>
-          <h3>Add an expense</h3>
-        </div>
-      </div>
 
-      <div class="form-card">
+      <!-- ADD EXPENSE -->
+      <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px; margin-top:20px;">
 
-        <label for="expenseDescription">Expense description</label>
+        <h2>Add expense</h2>
+        <p>Keep track of where our money goes.</p>
+
+        <label for="expenseDescription">Description</label>
         <input
           id="expenseDescription"
           type="text"
-          placeholder="e.g. Groceries"
+          placeholder="What did you spend on?"
         >
 
-        <label for="expenseAmount">Amount (₱)</label>
+        <label for="expenseAmount">Amount</label>
         <input
           id="expenseAmount"
           type="number"
-          min="0"
-          step="0.01"
-          placeholder="0.00"
+          inputmode="decimal"
+          placeholder="₱0.00"
         >
 
         <label for="spenderSelect">Who spent it?</label>
         <select id="spenderSelect">
           <option value="">Select person</option>
+          <option value="me">Me</option>
+          <option value="partner">Partner</option>
         </select>
 
         <label for="expenseDate">Date</label>
-        <input id="expenseDate" type="date">
+        <input
+          id="expenseDate"
+          type="date"
+        >
 
-        <button id="addExpenseBtn" type="button" class="primary-button">
-          Add expense
+        <button id="addExpenseBtn" type="button">
+          Add Expense
         </button>
 
-        <p id="expenseMessage" class="message"></p>
+        <p id="expenseMessage"></p>
+
       </div>
 
-      <div class="section-title">
-        <div>
-          <p class="eyebrow">WHERE OUR MONEY GOES</p>
-          <h3>Expense history</h3>
-        </div>
 
-        <span id="expenseCount">0 expenses</span>
+      <!-- EXPENSE HISTORY -->
+      <div style="margin-top:25px;">
+
+        <h2>Recent expenses</h2>
+        <p id="expenseCount">No expenses yet.</p>
+
+        <div id="expenseList"></div>
+
       </div>
 
-      <div id="expenseList" class="expense-list">
-        <p class="empty-state">Your expenses will appear here ♡</p>
-      </div>
 
-      <footer class="app-footer">
-        <p>Made with love, for our future. ♡</p>
+      <footer style="text-align:center; padding:30px 0 10px;">
+        <p style="font-size:12px;">Built with love for our little future ♡</p>
       </footer>
 
     </section>
 
   </main>
 
-  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="./app.js?v=6"></script>
 
 </body>
 </html>
