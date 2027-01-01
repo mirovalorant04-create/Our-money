@@ -5,10 +5,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fffaf6">
+
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Our Money">
 
   <title>Our Money ♡</title>
+
+  <!-- OUR MONEY APP ICON -->
+  <link rel="apple-touch-icon" href="./icon.png">
+  <link rel="icon" type="image/png" href="./icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +35,6 @@
     }
 
     * { box-sizing: border-box; }
-
     [hidden] { display: none !important; }
 
     body {
@@ -371,12 +376,10 @@
 
       <div style="background:white; padding:18px; border-radius:20px; border:1px solid #f1e7e4;">
         <h2>Current cutoff</h2>
-
         <label for="periodSelect">Select period</label>
         <select id="periodSelect">
           <option value="">Select cutoff</option>
         </select>
-
         <button id="newPeriodBtn" type="button" style="width:100%; margin-top:12px;">
           + New Cutoff
         </button>
@@ -407,9 +410,7 @@
       <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px; margin-top:25px;">
         <h2>Manage salaries</h2>
         <p>Edit or delete either member's salary for this cutoff.</p>
-
         <div id="salaryManagementList" style="display:flex; flex-direction:column; gap:12px;"></div>
-
         <p id="salaryMessage"></p>
       </div>
 
