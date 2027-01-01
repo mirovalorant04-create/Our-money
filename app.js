@@ -26,7 +26,6 @@ import {
   deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// FIREBASE CONFIGURATION
 const firebaseConfig = {
   apiKey: "AIzaSyAjEp9evYUZ0DqzGYKK_2Ox_7xp6jLxtBE",
   authDomain: "our-money-1bb17.firebaseapp.com",
@@ -55,7 +54,6 @@ let unsubPeriods;
 let unsubSalaries;
 let unsubExpenses;
 
-// HELPERS
 const money = n => new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP"
@@ -64,7 +62,6 @@ const money = n => new Intl.NumberFormat("en-PH", {
 const show = (id, visible = true) => {
   const element = $(id);
   if (!element) return;
-
   element.hidden = !visible;
   element.classList.toggle("hidden", !visible);
 };
@@ -126,14 +123,8 @@ $("forgotPasswordBtn").onclick = async () => {
 
   try {
     msg("authMessage", "Sending password reset email...");
-
     await sendPasswordResetEmail(auth, email);
-
-    msg(
-      "authMessage",
-      "Password reset email sent! Check your inbox and spam folder."
-    );
-
+    msg("authMessage", "Password reset email sent! Check your inbox and spam folder.");
   } catch (error) {
     msg("authMessage", friendlyError(error));
   }
@@ -161,9 +152,7 @@ onAuthStateChanged(auth, async user => {
   if (!user) return;
 
   try {
-    const profile = await getDoc(
-      doc(db, "profiles", user.uid)
-    );
+    const profile = await getDoc(doc(db, "profiles", user.uid));
 
     if (profile.exists() && profile.data().householdId) {
       householdId = profile.data().householdId;
@@ -171,7 +160,6 @@ onAuthStateChanged(auth, async user => {
     } else {
       show("walletSetup", true);
     }
-
   } catch (error) {
     show("walletSetup", true);
     msg("walletMessage", friendlyError(error));
@@ -189,30 +177,16 @@ $("signupBtn").onclick = async () => {
   }
 
   if (password.length < 6) {
-    msg("authMessage", "Password must be at least 6 characters.");
+    msg("authMessage", "Your password must be at least 6 characters.");
     return;
   }
 
   try {
     msg("authMessage", "Creating your account...");
-
-    await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
+    await createUserWithEmailAndPassword(auth, email, password);
     msg("authMessage", "Account created successfully!");
-
   } catch (error) {
-    if (error.code === "auth/email-already-in-use") {
-      msg(
-        "authMessage",
-        "This email is already registered. Please log in or reset your password."
-      );
-    } else {
-      msg("authMessage", friendlyError(error));
-    }
+    msg("authMessage", friendlyError(error));
   }
 };
 
@@ -228,15 +202,8 @@ $("loginBtn").onclick = async () => {
 
   try {
     msg("authMessage", "Logging in...");
-
-    await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
+    await signInWithEmailAndPassword(auth, email, password);
     msg("authMessage", "");
-
   } catch (error) {
     msg("authMessage", friendlyError(error));
   }
@@ -296,13 +263,9 @@ $("createWalletBtn").onclick = async () => {
 
     householdId = householdRef.id;
 
-    alert(
-      "Your invite code is:\n\n" + code +
-      "\n\nSend this privately to your partner."
-    );
+    alert("Your invite code is:\n\n" + code + "\n\nSend this privately to your partner.");
 
     startDashboard();
-
   } catch (error) {
     msg("walletMessage", friendlyError(error));
   }
@@ -370,7 +333,6 @@ $("joinWalletBtn").onclick = async () => {
     householdId = profile.data().householdId;
 
     startDashboard();
-
   } catch (error) {
     msg("walletMessage", friendlyError(error));
   }
@@ -394,14 +356,11 @@ function startDashboard() {
 
       const list = Object.entries(members);
 
-      $("personOneName").textContent =
-        list[0]?.[1].name || "Person 1";
-
-      $("personTwoName").textContent =
-        list[1]?.[1].name || "Person 2";
+      $("personOneName").textContent = list[0]?.[1].name || "Person 1";
+      $("personTwoName").textContent = list[1]?.[1].name || "Person 2";
 
       $("spenderSelect").innerHTML = list.map(([uid, member]) =>
-        `<option value="${uid}">${escapeHtml(member.name)}</option>`
+        `<option value="${escapeHtml(uid)}">${escapeHtml(member.name)}</option>`
       ).join("");
 
       render();
@@ -432,7 +391,7 @@ function startDashboard() {
       }
 
       $("periodSelect").innerHTML = periods.map(p =>
-        `<option value="${p.id}">${escapeHtml(p.label)}</option>`
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`
       ).join("");
 
       $("periodSelect").value = selectedPeriod;
@@ -447,9 +406,7 @@ function startDashboard() {
 
 // CREATE CUTOFF
 async function createPeriod() {
-  const label = prompt(
-    "Cut-off label (example: January 1–15, 2027):"
-  );
+  const label = prompt("Cut-off label (example: January 1–15, 2027):");
 
   if (!label?.trim()) return;
 
@@ -463,7 +420,6 @@ async function createPeriod() {
     );
 
     selectedPeriod = ref.id;
-
   } catch (error) {
     msg("salaryMessage", friendlyError(error));
   }
@@ -503,21 +459,30 @@ function watchSalaries() {
 
       render();
     },
-    error => alert(friendlyError(error))
+    error => {
+      msg("salaryMessage", friendlyError(error));
+    }
   );
 }
 
-// SAVE SALARY
-$("saveSalaryBtn").onclick = async () => {
-  const amount = Number($("salaryAmount").value);
+// EDIT SALARY
+async function editSalary(uid) {
+  if (!members[uid]) return;
 
-  if (!selectedPeriod) {
-    msg("salaryMessage", "Please create or select a cutoff first.");
-    return;
-  }
+  const memberName = members[uid].name || "Member";
+  const currentAmount = salaries[uid] || "";
+
+  const entered = prompt(
+    `Enter ${memberName}'s salary for this cutoff:`,
+    currentAmount
+  );
+
+  if (entered === null) return;
+
+  const amount = Number(entered);
 
   if (!Number.isFinite(amount) || amount <= 0) {
-    msg("salaryMessage", "Enter a valid salary amount.");
+    alert("Please enter a valid salary amount greater than zero.");
     return;
   }
 
@@ -530,7 +495,7 @@ $("saveSalaryBtn").onclick = async () => {
         "periods",
         selectedPeriod,
         "salaries",
-        currentUser.uid
+        uid
       ),
       {
         amount,
@@ -538,13 +503,54 @@ $("saveSalaryBtn").onclick = async () => {
       }
     );
 
-    $("salaryAmount").value = "";
-    msg("salaryMessage", "Salary saved and synced.");
-
+    msg("salaryMessage", `${memberName}'s salary has been updated.`);
   } catch (error) {
     msg("salaryMessage", friendlyError(error));
   }
-};
+}
+
+// DELETE SALARY
+async function removeSalary(uid) {
+  if (!members[uid] || salaries[uid] === undefined) return;
+
+  const memberName = members[uid].name || "Member";
+
+  if (!confirm(`Are you sure you want to delete ${memberName}'s salary for this cutoff?`)) {
+    return;
+  }
+
+  try {
+    await deleteDoc(
+      doc(
+        db,
+        "households",
+        householdId,
+        "periods",
+        selectedPeriod,
+        "salaries",
+        uid
+      )
+    );
+
+    msg("salaryMessage", `${memberName}'s salary has been deleted.`);
+  } catch (error) {
+    msg("salaryMessage", friendlyError(error));
+  }
+}
+
+// SALARY BUTTON EVENTS
+$("salaryManagementList").addEventListener("click", event => {
+  const editButton = event.target.closest("[data-edit-salary]");
+  const deleteButton = event.target.closest("[data-delete-salary]");
+
+  if (editButton) {
+    editSalary(editButton.dataset.editSalary);
+  }
+
+  if (deleteButton) {
+    removeSalary(deleteButton.dataset.deleteSalary);
+  }
+});
 
 // WATCH EXPENSES
 function watchExpenses() {
@@ -589,12 +595,7 @@ $("addExpenseBtn").onclick = async () => {
     return;
   }
 
-  if (
-    !description ||
-    !date ||
-    !Number.isFinite(amount) ||
-    amount <= 0
-  ) {
+  if (!description || !date || !Number.isFinite(amount) || amount <= 0) {
     msg("expenseMessage", "Enter a description, amount, and date.");
     return;
   }
@@ -629,7 +630,6 @@ $("addExpenseBtn").onclick = async () => {
     $("expenseAmount").value = "";
 
     msg("expenseMessage", "Expense added and synced.");
-
   } catch (error) {
     msg("expenseMessage", friendlyError(error));
   }
@@ -658,8 +658,7 @@ function render() {
 
   $("combinedIncome").textContent = money(combinedIncome);
   $("totalExpenses").textContent = money(totalExpenses);
-  $("combinedBalance").textContent =
-    money(combinedIncome - totalExpenses);
+  $("combinedBalance").textContent = money(combinedIncome - totalExpenses);
 
   list.slice(0, 2).forEach(([uid, member], index) => {
     const income = salaries[uid] || 0;
@@ -667,21 +666,57 @@ function render() {
     const person = index === 0 ? "One" : "Two";
 
     $(`person${person}Name`).textContent = member.name;
-    $(`person${person}Income`).textContent =
-      "Income: " + money(income);
+    $(`person${person}Income`).textContent = "Income: " + money(income);
     $(`person${person}Balance`).textContent = money(balance);
   });
 
-  $("expenseCount").textContent =
-    expenses.length + " item(s)";
+  // RENDER SALARY MANAGEMENT
+  $("salaryManagementList").innerHTML = list.length
+    ? list.map(([uid, member]) => {
+        const hasSalary = salaries[uid] !== undefined;
+
+        return `
+          <div class="salary-management-card">
+            <div class="salary-management-top">
+              <div>
+                <div class="salary-management-name">${escapeHtml(member.name)}</div>
+                <div class="salary-management-amount">
+                  ${hasSalary ? money(salaries[uid]) : "No salary recorded"}
+                </div>
+              </div>
+            </div>
+
+            <div class="salary-actions">
+              <button
+                type="button"
+                class="salary-edit-btn"
+                data-edit-salary="${escapeHtml(uid)}"
+              >
+                ${hasSalary ? "Edit Salary" : "Add Salary"}
+              </button>
+
+              ${hasSalary ? `
+                <button
+                  type="button"
+                  class="salary-delete-btn"
+                  data-delete-salary="${escapeHtml(uid)}"
+                >
+                  Delete
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("")
+    : '<p>No members found.</p>';
+
+  $("expenseCount").textContent = expenses.length + " item(s)";
 
   $("expenseList").innerHTML = expenses.length
     ? expenses.map(expense => `
       <div class="expense-row">
         <div>
-          <div class="expense-title">
-            ${escapeHtml(expense.description)}
-          </div>
+          <div class="expense-title">${escapeHtml(expense.description)}</div>
           <div class="expense-meta">
             ${escapeHtml(expense.date)} · Paid by
             ${escapeHtml(expense.spenderName || "Member")}
@@ -690,9 +725,7 @@ function render() {
             Delete
           </button>
         </div>
-        <div class="expense-amount">
-          −${money(expense.amount)}
-        </div>
+        <div class="expense-amount">−${money(expense.amount)}</div>
       </div>
     `).join("")
     : '<p class="muted">No expenses yet.</p>';
