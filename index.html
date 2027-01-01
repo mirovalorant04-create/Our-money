@@ -8,17 +8,250 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
-  <title>Our Money</title>
+  <title>Our Money ♡</title>
 
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=8">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cream: #fffaf6;
+      --white: #ffffff;
+      --pink: #e9a6b5;
+      --pink-dark: #c8758d;
+      --pink-light: #fbe9ed;
+      --text: #493b3d;
+      --muted: #a39495;
+      --border: #f1e7e4;
+      --shadow: 0 8px 28px rgba(112,76,81,.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 17px 40px;
+      background: var(--cream);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3 {
+      color: var(--text);
+      letter-spacing: -.5px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 29px;
+      margin: 8px 0;
+    }
+
+    h2 {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    p {
+      color: var(--muted);
+    }
+
+    button {
+      border: none;
+      border-radius: 15px;
+      padding: 14px 19px;
+      background: var(--pink);
+      color: white;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    button:active {
+      transform: scale(.97);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      background: white;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(233,166,181,.15);
+    }
+
+    label {
+      display: block;
+      margin: 13px 0 6px;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    #setupPanel, #walletSetup {
+      width: 100%;
+      margin: 35px auto 0;
+      padding: 27px 22px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 25px;
+      box-shadow: var(--shadow);
+    }
+
+    #dashboard {
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 30px;
+    }
+
+    #combinedBalance {
+      display: block;
+      padding: 28px 23px;
+      border-radius: 25px;
+      background: linear-gradient(135deg, #e9a6b5, #d98fa3);
+      color: white;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      box-shadow: 0 12px 28px rgba(201,117,141,.2);
+    }
+
+    #combinedIncome, #totalExpenses {
+      display: block;
+      width: 100%;
+      padding: 18px 12px;
+      border: 1px solid var(--border);
+      border-radius: 19px;
+      background: white;
+      box-shadow: var(--shadow);
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    #personOneName, #personTwoName {
+      font-weight: 800;
+      color: var(--pink-dark);
+    }
+
+    #personOneBalance, #personTwoBalance,
+    #personOneIncome, #personTwoIncome {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    #salaryMessage, #expenseMessage,
+    #walletMessage, #authMessage {
+      color: var(--pink-dark);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    #expenseList {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #expenseList > * {
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: white;
+      box-shadow: var(--shadow);
+    }
+
+    #expenseCount {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    #periodSelect {
+      background: white;
+    }
+
+    #logoutBtn, #newPeriodBtn {
+      background: var(--pink-light) !important;
+      color: var(--pink-dark) !important;
+    }
+
+    #saveSalaryBtn, #addExpenseBtn,
+    #createWalletBtn, #joinWalletBtn,
+    #signupBtn, #loginBtn {
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    #forgotPasswordBtn {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--pink-light) !important;
+      color: var(--pink-dark) !important;
+    }
+
+    #dashboard h2 {
+      margin-top: 25px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 15px 35px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      #combinedBalance {
+        font-size: 30px;
+        padding: 25px 20px;
+      }
+
+      button {
+        min-height: 47px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-
   <main>
 
-    <!-- LOGIN / SIGN UP -->
     <section id="setupPanel">
 
       <div style="text-align:center; margin-bottom:28px;">
@@ -31,49 +264,23 @@
       <p>Sign in to your shared wallet.</p>
 
       <label for="email">Email address</label>
-      <input
-        id="email"
-        type="email"
-        placeholder="Enter your email"
-        autocomplete="email"
-      >
+      <input id="email" type="email" placeholder="Enter your email" autocomplete="email">
 
       <label for="password">Password</label>
-      <input
-        id="password"
-        type="password"
-        placeholder="Enter your password"
-        autocomplete="current-password"
-      >
+      <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
 
       <button id="loginBtn" type="button">Log In</button>
-
-      <button
-        id="forgotPasswordBtn"
-        type="button"
-        style="width:100%; background:#fbe9ed; color:#c8758d; margin-top:10px;"
-      >
-        Forgot password?
-      </button>
-
-      <button
-        id="signupBtn"
-        type="button"
-        style="width:100%; margin-top:10px;"
-      >
-        Create Account
-      </button>
+      <button id="forgotPasswordBtn" type="button">Forgot password?</button>
+      <button id="signupBtn" type="button">Create Account</button>
 
       <p id="authMessage" style="text-align:center;"></p>
 
       <p style="text-align:center; font-size:11px; margin-top:25px;">
         Made with love ♡
       </p>
-
     </section>
 
 
-    <!-- WALLET SETUP -->
     <section id="walletSetup" hidden>
 
       <div style="text-align:center; margin-bottom:25px;">
@@ -85,37 +292,23 @@
       <h2>Create your wallet</h2>
 
       <label for="displayName">Your name</label>
-      <input
-        id="displayName"
-        type="text"
-        placeholder="Enter your name"
-      >
+      <input id="displayName" type="text" placeholder="Enter your name">
 
-      <button id="createWalletBtn" type="button">
-        Create Shared Wallet
-      </button>
+      <button id="createWalletBtn" type="button">Create Shared Wallet</button>
 
       <div style="text-align:center; margin:20px 0;">
         <p>— or join an existing wallet —</p>
       </div>
 
       <label for="inviteCode">Invitation code</label>
-      <input
-        id="inviteCode"
-        type="text"
-        placeholder="Enter invitation code"
-      >
+      <input id="inviteCode" type="text" placeholder="Enter invitation code">
 
-      <button id="joinWalletBtn" type="button">
-        Join Wallet
-      </button>
+      <button id="joinWalletBtn" type="button">Join Wallet</button>
 
       <p id="walletMessage"></p>
-
     </section>
 
 
-    <!-- DASHBOARD -->
     <section id="dashboard" hidden>
 
       <header style="margin-bottom:25px;">
@@ -124,44 +317,27 @@
             <p style="margin:0;">OUR SHARED WALLET</p>
             <h1 style="margin-top:2px;">Our Money ♡</h1>
           </div>
-
-          <button
-            id="logoutBtn"
-            type="button"
-            style="padding:10px 15px;"
-          >
-            Log Out
-          </button>
+          <button id="logoutBtn" type="button" style="padding:10px 15px;">Log Out</button>
         </div>
       </header>
 
-
-      <!-- TOTAL BALANCE -->
       <div style="margin-bottom:20px;">
         <p style="margin-bottom:7px;">Combined balance</p>
         <div id="combinedBalance">₱0.00</div>
       </div>
 
-
-      <!-- INCOME AND EXPENSES -->
       <div style="display:flex; gap:12px; margin-bottom:25px;">
-
-        <div style="flex:1;">
+        <div style="flex:1; min-width:0;">
           <p style="margin-bottom:7px;">Total income</p>
           <div id="combinedIncome">₱0.00</div>
         </div>
-
-        <div style="flex:1;">
+        <div style="flex:1; min-width:0;">
           <p style="margin-bottom:7px;">Expenses</p>
           <div id="totalExpenses">₱0.00</div>
         </div>
-
       </div>
 
-
-      <!-- CUTOFF / PERIOD -->
       <div style="background:white; padding:18px; border-radius:20px; border:1px solid #f1e7e4;">
-
         <h2>Current cutoff</h2>
 
         <label for="periodSelect">Select period</label>
@@ -169,22 +345,14 @@
           <option value="">Select cutoff</option>
         </select>
 
-        <button
-          id="newPeriodBtn"
-          type="button"
-          style="width:100%; margin-top:12px;"
-        >
+        <button id="newPeriodBtn" type="button" style="width:100%; margin-top:12px;">
           + New Cutoff
         </button>
-
       </div>
 
-
-      <!-- MEMBERS -->
       <h2>Our savings</h2>
 
       <div style="display:flex; flex-direction:column; gap:12px;">
-
         <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px;">
           <p style="margin:0;">PERSON ONE</p>
           <h3 id="personOneName">Member 1</h3>
@@ -202,53 +370,28 @@
           <p style="margin-bottom:4px;">Income</p>
           <div id="personTwoIncome">₱0.00</div>
         </div>
-
       </div>
 
-
-      <!-- ADD SALARY -->
       <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px; margin-top:25px;">
-
         <h2>Add salary</h2>
         <p>Record your income for this cutoff.</p>
 
         <label for="salaryAmount">Salary amount</label>
-        <input
-          id="salaryAmount"
-          type="number"
-          inputmode="decimal"
-          placeholder="₱0.00"
-        >
+        <input id="salaryAmount" type="number" inputmode="decimal" placeholder="₱0.00">
 
-        <button id="saveSalaryBtn" type="button">
-          Save Salary
-        </button>
-
+        <button id="saveSalaryBtn" type="button">Save Salary</button>
         <p id="salaryMessage"></p>
-
       </div>
 
-
-      <!-- ADD EXPENSE -->
       <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px; margin-top:20px;">
-
         <h2>Add expense</h2>
         <p>Keep track of where our money goes.</p>
 
         <label for="expenseDescription">Description</label>
-        <input
-          id="expenseDescription"
-          type="text"
-          placeholder="What did you spend on?"
-        >
+        <input id="expenseDescription" type="text" placeholder="What did you spend on?">
 
         <label for="expenseAmount">Amount</label>
-        <input
-          id="expenseAmount"
-          type="number"
-          inputmode="decimal"
-          placeholder="₱0.00"
-        >
+        <input id="expenseAmount" type="number" inputmode="decimal" placeholder="₱0.00">
 
         <label for="spenderSelect">Who spent it?</label>
         <select id="spenderSelect">
@@ -258,30 +401,17 @@
         </select>
 
         <label for="expenseDate">Date</label>
-        <input
-          id="expenseDate"
-          type="date"
-        >
+        <input id="expenseDate" type="date">
 
-        <button id="addExpenseBtn" type="button">
-          Add Expense
-        </button>
-
+        <button id="addExpenseBtn" type="button">Add Expense</button>
         <p id="expenseMessage"></p>
-
       </div>
 
-
-      <!-- EXPENSE HISTORY -->
       <div style="margin-top:25px;">
-
         <h2>Recent expenses</h2>
         <p id="expenseCount">No expenses yet.</p>
-
         <div id="expenseList"></div>
-
       </div>
-
 
       <footer style="text-align:center; padding:30px 0 10px;">
         <p style="font-size:12px;">Built with love for our little future ♡</p>
@@ -292,6 +422,5 @@
   </main>
 
   <script type="module" src="./app.js?v=6"></script>
-
 </body>
 </html>
