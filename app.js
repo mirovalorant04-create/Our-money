@@ -113,20 +113,8 @@ function cleanup() {
   unsubExpenses?.();
 }
 
-// FORGOT PASSWORD BUTTON
-const forgotButton = document.createElement("button");
-forgotButton.type = "button";
-forgotButton.id = "forgotPasswordBtn";
-forgotButton.textContent = "Forgot password?";
-forgotButton.className = "secondary-button";
-forgotButton.style.marginTop = "10px";
-forgotButton.style.background = "transparent";
-forgotButton.style.border = "none";
-forgotButton.style.color = "#B8798B";
-
-$("loginBtn").insertAdjacentElement("afterend", forgotButton);
-
-forgotButton.onclick = async () => {
+// FORGOT PASSWORD
+$("forgotPasswordBtn").onclick = async () => {
   const email = $("email").value.trim();
 
   if (!email) {
@@ -136,11 +124,13 @@ forgotButton.onclick = async () => {
   }
 
   try {
+    msg("authMessage", "Sending password reset email...");
+
     await sendPasswordResetEmail(auth, email);
 
     msg(
       "authMessage",
-      "Password reset email sent! Check your inbox and follow the instructions."
+      "Password reset email sent! Check your inbox and spam folder."
     );
 
   } catch (error) {
@@ -217,7 +207,7 @@ $("signupBtn").onclick = async () => {
     if (error.code === "auth/email-already-in-use") {
       msg(
         "authMessage",
-        "This email is already registered. Please use Log in or Forgot password."
+        "This email is already registered. Please log in or reset your password."
       );
     } else {
       msg("authMessage", friendlyError(error));
