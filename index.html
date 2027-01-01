@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 
 <body>
@@ -28,6 +28,7 @@
         <h1>Our Money<span>♡</span></h1>
         <p class="subtitle">Building our little future together.</p>
       </div>
+
       <button id="logoutBtn" class="logout-button" type="button">
         Log out
       </button>
@@ -42,14 +43,29 @@
       </div>
 
       <div class="form-card">
+
         <label for="email">Email address</label>
-        <input id="email" type="email" placeholder="Enter your email">
+        <input
+          id="email"
+          type="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+        >
 
         <label for="password">Password</label>
-        <input id="password" type="password" placeholder="Enter your password">
+        <input
+          id="password"
+          type="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        >
 
         <button id="loginBtn" type="button" class="primary-button">
           Log in
+        </button>
+
+        <button id="forgotPasswordBtn" type="button" class="secondary-button">
+          Forgot password?
         </button>
 
         <button id="signupBtn" type="button" class="secondary-button">
@@ -62,6 +78,7 @@
 
     <!-- WALLET SETUP -->
     <section id="walletSetup" class="panel" hidden>
+
       <div class="section-heading">
         <p class="eyebrow">YOUR SHARED SPACE</p>
         <h2>Let's set up<br>your wallet.</h2>
@@ -69,8 +86,13 @@
       </div>
 
       <div class="form-card">
+
         <label for="displayName">Your name</label>
-        <input id="displayName" type="text" placeholder="Enter your name">
+        <input
+          id="displayName"
+          type="text"
+          placeholder="Enter your name"
+        >
 
         <button id="createWalletBtn" type="button" class="primary-button">
           Create our wallet
@@ -79,7 +101,11 @@
         <div class="divider-text">OR JOIN A WALLET</div>
 
         <label for="inviteCode">Invite code</label>
-        <input id="inviteCode" type="text" placeholder="Enter invite code">
+        <input
+          id="inviteCode"
+          type="text"
+          placeholder="Enter invite code"
+        >
 
         <button id="joinWalletBtn" type="button" class="secondary-button">
           Join wallet
@@ -106,6 +132,7 @@
             <p>Total income</p>
             <strong id="combinedIncome">₱0.00</strong>
           </div>
+
           <div>
             <p>Total expenses</p>
             <strong id="totalExpenses">₱0.00</strong>
@@ -121,6 +148,7 @@
       </div>
 
       <div class="people-grid">
+
         <div class="person-card">
           <div class="person-icon">♡</div>
           <h3 id="personOneName">Person 1</h3>
@@ -138,6 +166,7 @@
           <p>Income</p>
           <strong id="personTwoIncome">₱0.00</strong>
         </div>
+
       </div>
 
       <div class="section-title">
@@ -148,6 +177,7 @@
       </div>
 
       <div class="form-card">
+
         <button id="newPeriodBtn" type="button" class="secondary-button">
           + Create new cutoff
         </button>
@@ -156,6 +186,7 @@
         <select id="periodSelect">
           <option value="">Select a cutoff</option>
         </select>
+
       </div>
 
       <div class="section-title">
@@ -166,8 +197,15 @@
       </div>
 
       <div class="form-card">
+
         <label for="salaryAmount">Salary amount (₱)</label>
-        <input id="salaryAmount" type="number" min="0" step="0.01" placeholder="0.00">
+        <input
+          id="salaryAmount"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="0.00"
+        >
 
         <button id="saveSalaryBtn" type="button" class="primary-button">
           Save salary
@@ -184,11 +222,22 @@
       </div>
 
       <div class="form-card">
+
         <label for="expenseDescription">Expense description</label>
-        <input id="expenseDescription" type="text" placeholder="e.g. Groceries">
+        <input
+          id="expenseDescription"
+          type="text"
+          placeholder="e.g. Groceries"
+        >
 
         <label for="expenseAmount">Amount (₱)</label>
-        <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0.00">
+        <input
+          id="expenseAmount"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="0.00"
+        >
 
         <label for="spenderSelect">Who spent it?</label>
         <select id="spenderSelect">
@@ -210,6 +259,7 @@
           <p class="eyebrow">WHERE OUR MONEY GOES</p>
           <h3>Expense history</h3>
         </div>
+
         <span id="expenseCount">0 expenses</span>
       </div>
 
@@ -225,7 +275,7 @@
 
   </main>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=6"></script>
 
 </body>
 </html>
