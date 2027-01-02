@@ -1,4 +1,4 @@
-const CACHE = "our-money-v7";
+const CACHE = "our-money-v8";
 
 self.addEventListener("install", event => {
   self.skipWaiting();

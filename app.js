@@ -428,7 +428,7 @@ function setupSecurityUI() {
       text-align: center;
     }
 
-    #ourMoneyPinLock .om-lock-inner {
+    .rumi-screen-logo { display:block; width:88px; height:88px; object-fit:contain; margin:0 auto 16px; border-radius:22px; }\n\n    #ourMoneyPinLock .om-lock-inner {
       width: min(340px, 100%);
     }
 
@@ -569,7 +569,7 @@ function setupSecurityUI() {
 
     <div id="ourMoneyPinLock" hidden>
       <div class="om-lock-inner">
-        <div style="font-size:48px;margin-bottom:15px">♡</div>
+        <img class="rumi-screen-logo" src="./icon.png?v=3" alt="RuMi logo">
         <div class="om-title">RuMi</div>
         <p class="om-muted">Enter your PIN to unlock your shared wallet.</p>
 
