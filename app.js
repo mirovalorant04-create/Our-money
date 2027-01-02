@@ -543,6 +543,12 @@ function setupSecurityUI() {
       opacity:1 !important;
     }
 
+    /* Lighten the Settings page title in dark mode */
+    html[data-rumi-theme="dark"] #ourMoneySettings > .om-title {
+      color: #f4e9ec !important;
+      -webkit-text-fill-color: #f4e9ec !important;
+    }
+
     /* FINAL override: keep the Combined Income and Total Expenses figures dark */
     html[data-rumi-theme="dark"] #pageHome #combinedIncome,
     html[data-rumi-theme="dark"] #pageHome #totalExpenses,
