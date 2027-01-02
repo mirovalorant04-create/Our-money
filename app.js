@@ -428,7 +428,9 @@ function setupSecurityUI() {
       text-align: center;
     }
 
-    .rumi-screen-logo { display:block; width:88px; height:88px; object-fit:contain; margin:0 auto 16px; border-radius:22px; }\n\n    #ourMoneyPinLock .om-lock-inner {
+    .rumi-screen-logo { display:block; width:88px; height:88px; object-fit:contain; margin:0 auto 16px; border-radius:22px; }\n\n    .rumi-screen-logo { display:block; width:88px; height:88px; object-fit:contain; margin:0 auto 16px; border-radius:22px; }
+
+    #ourMoneyPinLock .om-lock-inner {
       width: min(340px, 100%);
     }
 
