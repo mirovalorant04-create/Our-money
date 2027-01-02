@@ -1073,35 +1073,28 @@ $("joinWalletBtn").onclick = async () => {
 
 // ======================================
 // CUTOFF ACTION BUTTONS
+// FIXED: USE EXISTING HTML BUTTONS
 // ======================================
 
 function setupPeriodButtons() {
-  if ($("periodActions")) return;
+  // Remove the extra button wrapper created by the previous version.
+  const oldActions = $("periodActions");
 
-  const actions = document.createElement("div");
-  actions.id = "periodActions";
-  actions.style.cssText = `
-    display:flex;
-    gap:10px;
-    margin-top:12px;
-  `;
+  if (oldActions) {
+    oldActions.remove();
+  }
 
-  actions.innerHTML = `
-    <button id="editPeriodBtn" type="button"
-      style="flex:1;background:#fbe9ed;color:#c8758d">
-      Edit Cutoff
-    </button>
+  // Connect the existing HTML buttons instead of creating new ones.
+  const editButton = $("editPeriodBtn");
+  const deleteButton = $("deletePeriodBtn");
 
-    <button id="deletePeriodBtn" type="button"
-      style="flex:1;background:#f7eeee;color:#b65f6c">
-      Delete Cutoff
-    </button>
-  `;
+  if (editButton) {
+    editButton.onclick = editPeriod;
+  }
 
-  $("newPeriodBtn").insertAdjacentElement("afterend", actions);
-
-  $("editPeriodBtn").onclick = editPeriod;
-  $("deletePeriodBtn").onclick = removePeriod;
+  if (deleteButton) {
+    deleteButton.onclick = removePeriod;
+  }
 }
 
 // ======================================
