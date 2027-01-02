@@ -1886,21 +1886,21 @@ function render() {
         const hasSalary = salaries[uid] !== undefined;
 
         return `
-          <div class="salary-management-card">
-            <div class="salary-management-top">
-              <div>
-                <div class="salary-management-name">${escapeHtml(member.name)}</div>
-                <div class="salary-management-amount">
-                  ${hasSalary ? money(salaries[uid]) : "No salary recorded"}
-                </div>
-              </div>
-            </div>
+          <details class="salary-management-card" style="border:1px solid #f1e7e4; border-radius:14px; background:#fff; padding:0 14px;">
+            <summary style="display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:54px; cursor:pointer; list-style:none;">
+              <span style="font-weight:700; color:#493b3b;">${escapeHtml(member.name)}</span>
+              <span style="display:flex; align-items:center; gap:9px; color:#bd7188; font-weight:700;">
+                ${hasSalary ? money(salaries[uid]) : "No salary recorded"}
+                <span aria-hidden="true" style="font-size:12px;">▼</span>
+              </span>
+            </summary>
 
-            <div class="salary-actions">
+            <div style="display:flex; gap:8px; padding:0 0 13px;">
               <button
                 type="button"
                 class="salary-edit-btn"
                 data-edit-salary="${escapeHtml(uid)}"
+                style="flex:1;"
               >
                 ${hasSalary ? "Edit Salary" : "Add Salary"}
               </button>
@@ -1910,12 +1910,13 @@ function render() {
                   type="button"
                   class="salary-delete-btn"
                   data-delete-salary="${escapeHtml(uid)}"
+                  style="flex:1;"
                 >
                   Delete
                 </button>
               ` : ""}
             </div>
-          </div>
+          </details>
         `;
       }).join("")
     : '<p>No members found.</p>';
