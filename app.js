@@ -543,10 +543,14 @@ function setupSecurityUI() {
       opacity:1 !important;
     }
 
-    /* Lighten the Settings page title in dark mode */
-    html[data-rumi-theme="dark"] #ourMoneySettings > .om-title {
+
+    /* Settings title and bottom navigation label: light text in dark mode */
+    html[data-rumi-theme="dark"] #ourMoneySettings > .om-title,
+    html[data-rumi-theme="dark"] #bottomNav .nav-item[data-page="settings"],
+    html[data-rumi-theme="dark"] #bottomNav .nav-item[data-page="settings"] span {
       color: #f4e9ec !important;
       -webkit-text-fill-color: #f4e9ec !important;
+      opacity: 1 !important;
     }
 
     /* FINAL override: keep the Combined Income and Total Expenses figures dark */
