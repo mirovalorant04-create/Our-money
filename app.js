@@ -1007,11 +1007,10 @@ $("forgotPasswordBtn").onclick = async () => {
 $("expenseDate").value = new Date().toISOString().slice(0, 10);
 
 // Keep Firebase sign-in persistent across app updates and Home Screen launches.
-try {
-  await setPersistence(auth, browserLocalPersistence);
-} catch (error) {
+// Do not block the rest of the app (especially login button setup) on this promise.
+setPersistence(auth, browserLocalPersistence).catch(error => {
   console.warn("Could not set browser-local auth persistence:", error);
-}
+});
 
 // ======================================
 // AUTHENTICATION
