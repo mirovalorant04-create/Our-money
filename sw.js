@@ -1,4 +1,4 @@
-const CACHE = "our-money-v16";
+const CACHE = "our-money-v17";
 const APP_SHELL = [
   "./",
   "./index.html",
