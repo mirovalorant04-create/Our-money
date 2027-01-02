@@ -562,14 +562,17 @@
           </button>
         </div>
 
-        <details style="margin-top:20px; padding-top:16px; border-top:1px solid #f1e7e4;">
-          <summary style="display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; list-style:none; font-size:16px; font-weight:800; color:#493b3b; padding:2px 0 10px;">
-            <span>Cutoff History</span>
-            <span aria-hidden="true" style="color:#bd7188; font-size:13px;">▼</span>
-          </summary>
-          <div style="padding-top:4px;">
-          <p style="margin:0 0 8px; color:#8b7777; font-size:13px;">Select one or more cutoffs to add their totals together.</p>
-          <div id="historyPeriodOptions"></div>
+        <div style="margin-top:20px; padding-top:16px; border-top:1px solid #f1e7e4;">
+          <details>
+            <summary style="display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; list-style:none; font-size:16px; font-weight:800; color:#493b3b; padding:2px 0 10px;">
+              <span>Cutoff History · Select cutoffs</span>
+              <span aria-hidden="true" style="color:#bd7188; font-size:13px;">▼</span>
+            </summary>
+            <div style="padding-top:4px;">
+              <p style="margin:0 0 8px; color:#8b7777; font-size:13px;">Select one or more cutoffs to add their totals together.</p>
+              <div id="historyPeriodOptions"></div>
+            </div>
+          </details>
           <div id="historyStatus" style="margin-top:10px; color:#8b7777; font-size:13px;">Choose a cutoff to view its summary.</div>
           <div id="historySummary" hidden style="margin-top:14px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -597,8 +600,8 @@
             <h4 style="margin:18px 0 8px;">Expenses in selected cutoffs</h4>
             <div id="historyExpenseList"></div>
           </div>
-          </div>
-        </details>
+        </div>
+
       </div>
 
       <h2>Our savings</h2>
