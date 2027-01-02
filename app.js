@@ -213,6 +213,32 @@ async function verifyPin(pin) {
 // SECURITY UI AND LAYOUT
 // ======================================
 
+// ======================================
+// APPEARANCE / THEME
+// ======================================
+function themeStorageKey() {
+  return currentUser ? `ourmoney_theme_${currentUser.uid}` : "ourmoney_theme_guest";
+}
+
+function getThemePreference() {
+  return localStorage.getItem(themeStorageKey()) || "light";
+}
+
+function applyTheme(preference = getThemePreference()) {
+  const resolved = preference === "system"
+    ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : preference;
+  document.documentElement.dataset.rumiTheme = resolved;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute("content", resolved === "dark" ? "#171416" : "#fffaf6");
+  const picker = $("omThemeSelect");
+  if (picker && picker.value !== preference) picker.value = preference;
+}
+
+window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+  if (getThemePreference() === "system") applyTheme("system");
+});
+
 function setupSecurityUI() {
   if ($("ourMoneySecurityUI")) return;
 
@@ -430,7 +456,9 @@ function setupSecurityUI() {
       text-align: center;
     }
 
-    .rumi-screen-logo { display:block; width:88px; height:88px; object-fit:contain; margin:0 auto 16px; border-radius:22px; }\n\n    .rumi-screen-logo { display:block; width:88px; height:88px; object-fit:contain; margin:0 auto 16px; border-radius:22px; }
+    .rumi-screen-logo { display:block; width:88px; height:88px; object-fit:contain; margin:0 auto 16px; border-radius:22px; }
+
+    .rumi-screen-logo { display:block; width:88px; height:88px; object-fit:contain; margin:0 auto 16px; border-radius:22px; }
 
     #ourMoneyPinLock .om-lock-inner {
       width: min(340px, 100%);
@@ -489,6 +517,17 @@ function setupSecurityUI() {
       outline: none !important;
     }
 
+    /* RuMi dark appearance */
+    html[data-rumi-theme="dark"], html[data-rumi-theme="dark"] body { background:#171416 !important; color:#f4e9ec !important; color-scheme:dark; }
+    html[data-rumi-theme="dark"] h1, html[data-rumi-theme="dark"] h2, html[data-rumi-theme="dark"] h3, html[data-rumi-theme="dark"] h4, html[data-rumi-theme="dark"] strong, html[data-rumi-theme="dark"] label, html[data-rumi-theme="dark"] .expense-title, html[data-rumi-theme="dark"] .expense-amount, html[data-rumi-theme="dark"] .salary-management-name, html[data-rumi-theme="dark"] #personOneIncome, html[data-rumi-theme="dark"] #personTwoIncome, html[data-rumi-theme="dark"] #combinedIncome, html[data-rumi-theme="dark"] #totalExpenses { color:#f4e9ec !important; }
+    html[data-rumi-theme="dark"] p, html[data-rumi-theme="dark"] .expense-meta, html[data-rumi-theme="dark"] .om-muted { color:#bbaeb3 !important; }
+    html[data-rumi-theme="dark"] #dashboard header, html[data-rumi-theme="dark"] #bottomNav, html[data-rumi-theme="dark"] #ourMoneySettings, html[data-rumi-theme="dark"] #ourMoneyPinLock { background:#1d191c !important; color:#f4e9ec !important; border-color:#393036 !important; }
+    html[data-rumi-theme="dark"] #appContent, html[data-rumi-theme="dark"] #pageSettings { background:#171416 !important; color:#f4e9ec !important; }
+    html[data-rumi-theme="dark"] .om-card, html[data-rumi-theme="dark"] #expenseList > *, html[data-rumi-theme="dark"] #pageHome [style*="background:white"], html[data-rumi-theme="dark"] #pageExpenses [style*="background:white"], html[data-rumi-theme="dark"] #pageCutoffs [style*="background:white"], html[data-rumi-theme="dark"] #salaryManagementList > *, html[data-rumi-theme="dark"] #historySummary > div { background:#292328 !important; color:#f4e9ec !important; border-color:#443840 !important; box-shadow:none !important; }
+    html[data-rumi-theme="dark"] input, html[data-rumi-theme="dark"] select, html[data-rumi-theme="dark"] textarea, html[data-rumi-theme="dark"] #omPinInput { background:#211c20 !important; color:#f4e9ec !important; border-color:#51434b !important; color-scheme:dark; }
+    html[data-rumi-theme="dark"] #ourMoneyMenu { background:#292328 !important; color:#f4e9ec !important; border-color:#443840 !important; }
+    html[data-rumi-theme="dark"] #historySummary [style*="background:#fff8f8"], html[data-rumi-theme="dark"] #historySummary [style*="background:#fbe9ed"] { background:#382a32 !important; color:#f4e9ec !important; border-color:#51404a !important; }
+    html[data-rumi-theme="dark"] #newPeriodBtn, html[data-rumi-theme="dark"] #logoutBtn { background:#382a32 !important; color:#efb5c4 !important; }
     @media (max-width: 480px) {
       #ourMoneyMenu {
         right: 15px;
@@ -521,7 +560,18 @@ function setupSecurityUI() {
         <button id="omLogout" type="button" class="logout-option">Log Out</button>
       </div>
 
-      <div class="om-card" id="omAppearanceCard">\n        <h3>Appearance</h3>\n        <p class="om-muted">Choose how RuMi looks on this device.</p>\n        <label for="omThemeSelect">Display Mode</label>\n        <select id="omThemeSelect">\n          <option value="light">Light Mode</option>\n          <option value="dark">Dark Mode</option>\n          <option value="system">System Default</option>\n        </select>\n      </div>\n\n      <div class="om-card" id="omProfileCard">
+      <div class="om-card" id="omAppearanceCard">
+        <h3>Appearance</h3>
+        <p class="om-muted">Choose how RuMi looks on this device.</p>
+        <label for="omThemeSelect">Display Mode</label>
+        <select id="omThemeSelect">
+          <option value="light">Light Mode</option>
+          <option value="dark">Dark Mode</option>
+          <option value="system">System Default</option>
+        </select>
+      </div>
+
+      <div class="om-card" id="omProfileCard">
         <h3>Profile Settings</h3>
 
         <label>Display Name</label>
@@ -620,7 +670,13 @@ function setupSecurityUI() {
     lockApp();
   };
 
-  $("omThemeSelect").onchange = () => {\n    const preference = $("omThemeSelect").value;\n    localStorage.setItem(themeStorageKey(), preference);\n    applyTheme(preference);\n  };\n\n  $("omSaveName").onclick = saveProfileName;
+  $("omThemeSelect").onchange = () => {
+    const preference = $("omThemeSelect").value;
+    localStorage.setItem(themeStorageKey(), preference);
+    applyTheme(preference);
+  };
+
+  $("omSaveName").onclick = saveProfileName;
   $("omChangePassword").onclick = changeAccountPassword;
   $("omSetPin").onclick = setOrChangePin;
   $("omLockToggle").onchange = changeLockSetting;
@@ -660,6 +716,8 @@ function loadProfileSettings() {
 
   $("omNewName").value =
     members[currentUser.uid]?.name || "";
+
+  $("omThemeSelect").value = getThemePreference();
 
   const saved = getSavedPin();
 
@@ -888,7 +946,9 @@ async function recoverForgottenPin() {
   if (!currentUser?.email) return;
 
   const confirmed = confirm(
-    "Forgot your PIN?\n\n" +
+    "Forgot your PIN?
+
+" +
     "We will send a password reset email to your registered email address. " +
     "You will need to log in again."
   );
@@ -902,7 +962,9 @@ async function recoverForgottenPin() {
     localStorage.removeItem(lockStorageKey());
 
     alert(
-      "Password reset email sent!\n\n" +
+      "Password reset email sent!
+
+" +
       "Please check your inbox and spam folder. You will now be logged out."
     );
 
@@ -963,6 +1025,7 @@ onAuthStateChanged(auth, async user => {
   cleanup();
 
   currentUser = user;
+  applyTheme(getThemePreference());
   householdId = null;
   members = {};
   salaries = {};
@@ -1110,7 +1173,11 @@ $("createWalletBtn").onclick = async () => {
 
     householdId = householdRef.id;
 
-    alert("Your invite code is:\n\n" + code + "\n\nSend this privately to your partner.");
+    alert("Your invite code is:
+
+" + code + "
+
+Send this privately to your partner.");
 
     startDashboard();
     updateMenuInfo();
@@ -1528,11 +1595,21 @@ async function removePeriod() {
   }
 
   const confirmed = confirm(
-    `DELETE CUTOFF?\n\n${period.label}\n\n` +
-    `This will permanently delete:\n` +
-    `• All salaries recorded in this cutoff\n` +
-    `• All expenses recorded in this cutoff\n\n` +
-    `Other cutoffs will NOT be affected.\n\nAre you sure?`
+    `DELETE CUTOFF?
+
+${period.label}
+
+` +
+    `This will permanently delete:
+` +
+    `• All salaries recorded in this cutoff
+` +
+    `• All expenses recorded in this cutoff
+
+` +
+    `Other cutoffs will NOT be affected.
+
+Are you sure?`
   );
 
   if (!confirmed) return;
@@ -1573,9 +1650,13 @@ async function removePeriod() {
     msg("salaryMessage", "Cutoff and its records have been deleted.");
   } catch (error) {
     alert(
-      "Unable to delete cutoff.\n\n" +
+      "Unable to delete cutoff.
+
+" +
       friendlyError(error) +
-      "\n\nPlease check your Firestore security rules."
+      "
+
+Please check your Firestore security rules."
     );
 
     watchSalaries();
