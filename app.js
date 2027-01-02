@@ -32,7 +32,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAjEp9evYUZ0qzGYKK_2Ox_7xp6jLxtBE",
+  apiKey: "AIzaSyAjEp9evYUZ0DqzGYKK_2Ox_7xp6jLxtBE",
   authDomain: "our-money-1bb17.firebaseapp.com",
   projectId: "our-money-1bb17",
   storageBucket: "our-money-1bb17.firebasestorage.app",
@@ -59,6 +59,7 @@ let unsubPeriods;
 let unsubSalaries;
 let unsubExpenses;
 
+let securityReady = false;
 let pinAttempts = 0;
 let pinCooldownUntil = 0;
 let pinChecking = false;
@@ -446,6 +447,8 @@ function setupSecurityUI() {
 
   document.body.appendChild(ui);
 
+  // HAMBURGER MENU
+
   const oldLogout = $("logoutBtn");
 
   if (oldLogout) {
@@ -508,6 +511,8 @@ function setupSecurityUI() {
   $("omForgotPin").onclick = recoverForgottenPin;
   $("omForgotLock").onclick = recoverForgottenPin;
 
+  // AUTOMATIC PIN UNLOCK WHEN LAST DIGIT IS ENTERED
+
   $("omPinInput").addEventListener("input", () => {
     const saved = getSavedPin();
 
@@ -524,9 +529,6 @@ function setupSecurityUI() {
     $("omPinInput").maxLength = Number($("omPinLength").value);
   };
 }
-
-// Initialize the security interface before Firebase auth listener.
-setupSecurityUI();
 
 function updateMenuInfo() {
   if (!currentUser) return;
@@ -802,6 +804,8 @@ async function recoverForgottenPin() {
   }
 }
 
+// LOCK WHEN APP GOES TO BACKGROUND
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     lockApp();
@@ -1073,49 +1077,36 @@ $("joinWalletBtn").onclick = async () => {
 };
 
 // ======================================
-// CUTOFF ACTION BUTTONS - DUPLICATE FIX
+// CUTOFF ACTION BUTTONS
 // ======================================
 
 function setupPeriodButtons() {
-  const newPeriodButton = $("newPeriodBtn");
-
-  if (!newPeriodButton) return;
-
-  document.querySelectorAll(
-    "#periodActions, #editPeriodBtn, #deletePeriodBtn"
-  ).forEach(element => element.remove());
+  if ($("periodActions")) return;
 
   const actions = document.createElement("div");
   actions.id = "periodActions";
-
   actions.style.cssText = `
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
+    display:flex;
+    gap:10px;
+    margin-top:12px;
   `;
 
   actions.innerHTML = `
-    <button
-      id="editPeriodBtn"
-      type="button"
-      style="flex:1;background:#fbe9ed;color:#c8758d"
-    >
+    <button id="editPeriodBtn" type="button"
+      style="flex:1;background:#fbe9ed;color:#c8758d">
       Edit Cutoff
     </button>
 
-    <button
-      id="deletePeriodBtn"
-      type="button"
-      style="flex:1;background:#f7eeee;color:#b65f6c"
-    >
+    <button id="deletePeriodBtn" type="button"
+      style="flex:1;background:#f7eeee;color:#b65f6c">
       Delete Cutoff
     </button>
   `;
 
-  newPeriodButton.insertAdjacentElement("afterend", actions);
+  $("newPeriodBtn").insertAdjacentElement("afterend", actions);
 
-  $("editPeriodBtn").addEventListener("click", editPeriod);
-  $("deletePeriodBtn").addEventListener("click", removePeriod);
+  $("editPeriodBtn").onclick = editPeriod;
+  $("deletePeriodBtn").onclick = removePeriod;
 }
 
 // ======================================
@@ -1178,7 +1169,7 @@ function startDashboard() {
         unsubSalaries?.();
         unsubExpenses?.();
         salaries = {};
-        expenses = [];
+        expenses = {};
         renderEmptyPeriod();
         return;
       }
@@ -1699,6 +1690,12 @@ function render() {
     };
   });
 }
+
+// ======================================
+// INITIALIZE SECURITY UI
+// ======================================
+
+setupSecurityUI();
 
 // ======================================
 // SERVICE WORKER
