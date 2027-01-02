@@ -540,12 +540,8 @@
         </div>
       </div>
 
-      <details style="background:white; border-radius:20px; border:1px solid #f1e7e4; margin-bottom:18px; overflow:hidden;">
-        <summary style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:17px 18px; cursor:pointer; list-style:none; font-size:17px; font-weight:800; color:#493b3b;">
-          <span>Current Cutoff</span>
-          <span aria-hidden="true" style="color:#bd7188; font-size:13px;">▼</span>
-        </summary>
-        <div style="padding:0 18px 18px;">
+      <div style="background:white; padding:18px; border-radius:20px; border:1px solid #f1e7e4;">
+        <h2>Current cutoff</h2>
 
         <label for="periodSelect">Select period</label>
         <select id="periodSelect">
@@ -566,8 +562,12 @@
           </button>
         </div>
 
-        <div style="margin-top:20px; padding-top:18px; border-top:1px solid #f1e7e4;">
-          <h3 style="margin:0 0 10px;">Cutoff History</h3>
+        <details style="margin-top:20px; padding-top:16px; border-top:1px solid #f1e7e4;">
+          <summary style="display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; list-style:none; font-size:16px; font-weight:800; color:#493b3b; padding:2px 0 10px;">
+            <span>Cutoff History</span>
+            <span aria-hidden="true" style="color:#bd7188; font-size:13px;">▼</span>
+          </summary>
+          <div style="padding-top:4px;">
           <p style="margin:0 0 8px; color:#8b7777; font-size:13px;">Select one or more cutoffs to add their totals together.</p>
           <div id="historyPeriodOptions"></div>
           <div id="historyStatus" style="margin-top:10px; color:#8b7777; font-size:13px;">Choose a cutoff to view its summary.</div>
@@ -597,9 +597,9 @@
             <h4 style="margin:18px 0 8px;">Expenses in selected cutoffs</h4>
             <div id="historyExpenseList"></div>
           </div>
-        </div>
-        </div>
-      </details>
+          </div>
+        </details>
+      </div>
 
       <h2>Our savings</h2>
 
@@ -665,6 +665,6 @@
 
   </main>
 
-  <script type="module" src="./app.js?v=15"></script>
+  <script type="module" src="./app.js?v=16"></script>
 </body>
 </html>
