@@ -571,7 +571,7 @@ function setupSecurityUI() {
 
     <div id="ourMoneyPinLock" hidden>
       <div class="om-lock-inner">
-        <img class="rumi-screen-logo" src="./icon.png?v=3" alt="RuMi logo">
+        <img class="rumi-screen-logo" src="./icon.png?v=4" alt="RuMi logo">
         <div class="om-title">RuMi</div>
         <p class="om-muted">Enter your PIN to unlock your shared wallet.</p>
 
