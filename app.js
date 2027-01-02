@@ -209,7 +209,7 @@ async function verifyPin(pin) {
 }
 
 // ======================================
-// SECURITY UI
+// SECURITY UI AND LAYOUT
 // ======================================
 
 function setupSecurityUI() {
@@ -222,42 +222,82 @@ function setupSecurityUI() {
       font-family: inherit;
     }
 
+    /* HAMBURGER BUTTON */
     #ourMoneyMenuBtn {
-      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      min-height: 46px;
+      padding: 0;
+      margin-left: 10px;
+      border: 1px solid #f0dce1;
+      border-radius: 15px;
       background: #fbe9ed;
       color: #bd7188;
-      border-radius: 12px;
-      width: 44px;
-      height: 44px;
       font-size: 23px;
+      line-height: 1;
+      font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 4px 12px rgba(190,113,136,.10);
+      -webkit-tap-highlight-color: transparent;
     }
 
+    #ourMoneyMenuBtn:active {
+      transform: scale(.95);
+    }
+
+    /* HAMBURGER MENU */
     #ourMoneyMenu {
       position: fixed;
-      top: 72px;
-      right: 16px;
+      top: calc(env(safe-area-inset-top, 0px) + 76px);
+      right: max(16px, env(safe-area-inset-right, 16px));
       z-index: 9998;
-      width: min(290px, calc(100vw - 32px));
-      padding: 18px;
-      border-radius: 20px;
+      width: min(310px, calc(100vw - 32px));
+      padding: 20px;
+      border-radius: 23px;
       background: #fffaf6;
       color: #493b3b;
-      box-shadow: 0 8px 35px #0002;
+      box-shadow: 0 12px 40px rgba(73,59,59,.16);
       border: 1px solid #f2e5e3;
+      animation: omMenuAppear .18s ease-out;
+    }
+
+    @keyframes omMenuAppear {
+      from {
+        opacity: 0;
+        transform: translateY(-7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     #ourMoneyMenu button,
     #ourMoneySettings button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
+      min-height: 46px;
       border: none;
-      border-radius: 12px;
-      padding: 13px;
-      margin-top: 9px;
+      border-radius: 13px;
+      padding: 12px 15px;
+      margin-top: 10px;
       background: #fbe9ed;
       color: #ad647c;
-      font-weight: 600;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
+    }
+
+    #ourMoneyMenu button:active,
+    #ourMoneySettings button:active {
+      transform: scale(.98);
     }
 
     #ourMoneyMenu .logout-option {
@@ -265,6 +305,7 @@ function setupSecurityUI() {
       color: #a65d65;
     }
 
+    /* SETTINGS SCREEN */
     #ourMoneySettings,
     #ourMoneyPinLock {
       position: fixed;
@@ -273,8 +314,14 @@ function setupSecurityUI() {
       background: #fffaf6;
       color: #493b3b;
       overflow-y: auto;
-      padding: 24px 18px;
+      padding: max(24px, env(safe-area-inset-top, 24px)) 18px 35px;
       box-sizing: border-box;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #ourMoneySettings {
+      padding-left: max(18px, env(safe-area-inset-left, 18px));
+      padding-right: max(18px, env(safe-area-inset-right, 18px));
     }
 
     #ourMoneySettings[hidden],
@@ -283,36 +330,68 @@ function setupSecurityUI() {
       display: none !important;
     }
 
+    #ourMoneySettings > .om-title,
+    #ourMoneySettings > .om-muted {
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
     .om-card {
+      width: 100%;
+      max-width: 520px;
+      box-sizing: border-box;
       background: white;
       border: 1px solid #f0e5e3;
-      border-radius: 17px;
-      padding: 17px;
-      margin: 13px 0;
+      border-radius: 20px;
+      padding: 19px;
+      margin: 15px auto;
+      box-shadow: 0 5px 20px rgba(112,76,81,.05);
+    }
+
+    .om-card h3 {
+      margin: 0 0 13px;
+      color: #493b3b;
+      font-size: 16px;
+      font-weight: 800;
     }
 
     .om-card label {
       display: block;
-      font-size: 13px;
-      margin: 12px 0 6px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 13px 0 7px;
       color: #8c7474;
     }
 
     .om-card input,
     .om-card select,
     #omPinInput {
+      display: block;
       box-sizing: border-box;
       width: 100%;
+      height: 48px;
+      min-height: 48px;
       border: 1px solid #eadcda;
       background: #fffaf8;
-      padding: 13px;
-      border-radius: 11px;
-      font-size: 16px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-family: inherit;
+      font-size: 14px;
       color: #493b3b;
+      outline: none;
+    }
+
+    .om-card input:focus,
+    .om-card select:focus {
+      border-color: #e9a6b5;
+      box-shadow: 0 0 0 3px rgba(233,166,181,.13);
     }
 
     .om-back {
+      display: inline-flex !important;
       width: auto !important;
+      min-height: 42px !important;
       padding: 10px 16px !important;
       margin: 0 0 20px !important;
     }
@@ -344,12 +423,58 @@ function setupSecurityUI() {
     .om-muted {
       color: #927e7e;
       font-size: 13px;
+      line-height: 1.5;
     }
 
     .om-title {
-      font-size: 23px;
-      font-weight: 700;
+      color: #493b3b;
+      font-size: 24px;
+      font-weight: 800;
       margin-bottom: 6px;
+    }
+
+    #omProfileMessage,
+    #omPasswordMessage,
+    #omPinMessage {
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* DATE FIELD: MATCH OTHER EXPENSE INPUTS */
+    #expenseDate {
+      display: block !important;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      height: 48px !important;
+      min-height: 48px !important;
+      max-height: 48px !important;
+      padding: 12px 14px !important;
+      border: 1px solid #f1e7e4 !important;
+      border-radius: 13px !important;
+      background: #ffffff !important;
+      color: #493b3d !important;
+      font-family: 'DM Sans', sans-serif !important;
+      font-size: 14px !important;
+      line-height: normal !important;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    #expenseDate:focus {
+      border-color: #e9a6b5 !important;
+      box-shadow: 0 0 0 3px rgba(233,166,181,.15) !important;
+      outline: none !important;
+    }
+
+    @media (max-width: 480px) {
+      #ourMoneyMenu {
+        right: 15px;
+        width: min(310px, calc(100vw - 30px));
+      }
+
+      .om-card {
+        padding: 17px;
+      }
     }
   `;
 
@@ -360,9 +485,14 @@ function setupSecurityUI() {
 
   ui.innerHTML = `
     <div id="ourMoneyMenu" hidden>
-      <div style="font-size:12px;color:#987f7f">SIGNED IN AS</div>
-      <div id="omMenuName" style="font-weight:700;font-size:18px;margin:5px 0"></div>
+      <div style="font-size:11px;letter-spacing:1.2px;color:#987f7f;font-weight:700">
+        SIGNED IN AS
+      </div>
+
+      <div id="omMenuName" style="font-weight:800;font-size:19px;margin:7px 0 3px"></div>
       <div id="omMenuEmail" class="om-muted"></div>
+
+      <div style="height:1px;background:#f0e5e3;margin:17px 0 10px"></div>
 
       <button id="omOpenProfile">Profile Settings</button>
       <button id="omOpenAccount">Account Settings</button>
@@ -378,8 +508,10 @@ function setupSecurityUI() {
 
       <div class="om-card" id="omProfileCard">
         <h3>Profile Settings</h3>
+
         <label>Display Name</label>
         <input id="omNewName" type="text" placeholder="Your name">
+
         <button id="omSaveName">Save Name</button>
         <p id="omProfileMessage" class="om-muted"></p>
       </div>
@@ -455,7 +587,8 @@ function setupSecurityUI() {
     menuButton.id = "ourMoneyMenuBtn";
     menuButton.type = "button";
     menuButton.textContent = "☰";
-    menuButton.title = "Settings";
+    menuButton.title = "Open settings";
+    menuButton.setAttribute("aria-label", "Open settings");
 
     oldLogout.insertAdjacentElement("afterend", menuButton);
 
@@ -523,6 +656,21 @@ function setupSecurityUI() {
   $("omPinLength").onchange = () => {
     $("omPinInput").maxLength = Number($("omPinLength").value);
   };
+
+  // Close the menu when tapping outside it.
+  document.addEventListener("click", event => {
+    const menu = $("ourMoneyMenu");
+    const menuButton = $("ourMoneyMenuBtn");
+
+    if (!menu || menu.hidden) return;
+
+    if (
+      !menu.contains(event.target) &&
+      !menuButton?.contains(event.target)
+    ) {
+      menu.hidden = true;
+    }
+  });
 }
 
 function updateMenuInfo() {
@@ -568,13 +716,7 @@ async function saveProfileName() {
     );
 
     batch.set(
-      doc(
-        db,
-        "households",
-        householdId,
-        "members",
-        currentUser.uid
-      ),
+      doc(db, "households", householdId, "members", currentUser.uid),
       { name },
       { merge: true }
     );
@@ -637,9 +779,7 @@ async function changeAccountPassword() {
 async function setOrChangePin() {
   const length = Number($("omPinLength").value);
 
-  const firstPin = prompt(
-    `Create your ${length}-digit PIN:`
-  );
+  const firstPin = prompt(`Create your ${length}-digit PIN:`);
 
   if (firstPin === null) return;
 
@@ -1073,18 +1213,15 @@ $("joinWalletBtn").onclick = async () => {
 
 // ======================================
 // CUTOFF ACTION BUTTONS
-// FIXED: USE EXISTING HTML BUTTONS
 // ======================================
 
 function setupPeriodButtons() {
-  // Remove the extra button wrapper created by the previous version.
   const oldActions = $("periodActions");
 
   if (oldActions) {
     oldActions.remove();
   }
 
-  // Connect the existing HTML buttons instead of creating new ones.
   const editButton = $("editPeriodBtn");
   const deleteButton = $("deletePeriodBtn");
 
