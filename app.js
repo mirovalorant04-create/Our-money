@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
@@ -61,6 +62,7 @@ let unsubExpenses;
 let securityReady = false;
 let pinAttempts = 0;
 let pinCooldownUntil = 0;
+let pinChecking = false;
 
 const money = n => new Intl.NumberFormat("en-PH", {
   style: "currency",
@@ -428,6 +430,7 @@ function setupSecurityUI() {
         <div style="font-size:48px;margin-bottom:15px">♡</div>
         <div class="om-title">Our Money</div>
         <p class="om-muted">Enter your PIN to unlock your shared wallet.</p>
+
         <input
           id="omPinInput"
           type="password"
@@ -435,7 +438,7 @@ function setupSecurityUI() {
           autocomplete="off"
           placeholder="••••"
         >
-        <button id="omUnlockBtn">Unlock</button>
+
         <p id="omLockMessage" class="om-muted"></p>
         <button id="omForgotLock" class="om-danger">Forgot PIN?</button>
       </div>
@@ -444,7 +447,8 @@ function setupSecurityUI() {
 
   document.body.appendChild(ui);
 
-  // Replace existing logout button with hamburger
+  // HAMBURGER MENU
+
   const oldLogout = $("logoutBtn");
 
   if (oldLogout) {
@@ -506,10 +510,19 @@ function setupSecurityUI() {
 
   $("omForgotPin").onclick = recoverForgottenPin;
   $("omForgotLock").onclick = recoverForgottenPin;
-  $("omUnlockBtn").onclick = unlockApp;
 
-  $("omPinInput").addEventListener("keydown", event => {
-    if (event.key === "Enter") unlockApp();
+  // AUTOMATIC PIN UNLOCK WHEN LAST DIGIT IS ENTERED
+
+  $("omPinInput").addEventListener("input", () => {
+    const saved = getSavedPin();
+
+    if (!saved || pinChecking) return;
+
+    const input = $("omPinInput").value;
+
+    if (input.length === saved.length) {
+      unlockApp();
+    }
   });
 
   $("omPinLength").onchange = () => {
@@ -693,9 +706,19 @@ function lockApp() {
   $("omPinInput").value = "";
   $("omPinInput").maxLength = getSavedPin().length;
   $("omLockMessage").textContent = "";
+
+  pinChecking = false;
+
+  setTimeout(() => {
+    if (!$("ourMoneyPinLock").hidden) {
+      $("omPinInput").focus();
+    }
+  }, 100);
 }
 
 async function unlockApp() {
+  if (pinChecking) return;
+
   const input = $("omPinInput").value;
   const saved = getSavedPin();
 
@@ -705,15 +728,19 @@ async function unlockApp() {
   }
 
   if (Date.now() < pinCooldownUntil) {
-    const seconds = Math.ceil((pinCooldownUntil - Date.now()) / 1000);
+    const seconds = Math.ceil(
+      (pinCooldownUntil - Date.now()) / 1000
+    );
+
     msg("omLockMessage", `Please wait ${seconds} seconds before trying again.`);
     return;
   }
 
   if (!new RegExp(`^\\d{${saved.length}}$`).test(input)) {
-    msg("omLockMessage", `Enter your ${saved.length}-digit PIN.`);
     return;
   }
+
+  pinChecking = true;
 
   try {
     const valid = await verifyPin(input);
@@ -721,23 +748,31 @@ async function unlockApp() {
     if (!valid) {
       pinAttempts++;
 
+      $("omPinInput").value = "";
+
       if (pinAttempts >= 5) {
         pinCooldownUntil = Date.now() + 30000;
         pinAttempts = 0;
-        msg("omLockMessage", "Too many incorrect attempts. Wait 30 seconds.");
+
+        msg("omLockMessage", "Wrong PIN. Please wait 30 seconds.");
       } else {
-        msg("omLockMessage", "Incorrect PIN. Please try again.");
+        msg("omLockMessage", "Wrong PIN");
       }
 
-      $("omPinInput").value = "";
       return;
     }
 
     pinAttempts = 0;
+
     $("ourMoneyPinLock").hidden = true;
     $("omPinInput").value = "";
+    $("omLockMessage").textContent = "";
+
   } catch (error) {
     msg("omLockMessage", "Unable to verify PIN. Please try again.");
+
+  } finally {
+    pinChecking = false;
   }
 }
 
@@ -769,7 +804,8 @@ async function recoverForgottenPin() {
   }
 }
 
-// Lock immediately when app goes to background
+// LOCK WHEN APP GOES TO BACKGROUND
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     lockApp();
