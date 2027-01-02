@@ -564,10 +564,8 @@
 
         <div style="margin-top:20px; padding-top:18px; border-top:1px solid #f1e7e4;">
           <h3 style="margin:0 0 10px;">Cutoff History</h3>
-          <label for="historyPeriodSelect">View previous cutoff</label>
-          <select id="historyPeriodSelect" style="width:100%;">
-            <option value="">Select a cutoff</option>
-          </select>
+          <p style="margin:0 0 8px; color:#8b7777; font-size:13px;">Select one or more cutoffs to add their totals together.</p>
+          <div id="historyPeriodOptions"></div>
           <div id="historyStatus" style="margin-top:10px; color:#8b7777; font-size:13px;">Choose a cutoff to view its summary.</div>
           <div id="historySummary" hidden style="margin-top:14px;">
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
@@ -592,7 +590,7 @@
               <p style="margin:0 0 5px; font-size:12px;">Combined balance</p>
               <strong id="historyCombinedBalance">₱0.00</strong>
             </div>
-            <h4 style="margin:18px 0 8px;">Expenses in this cutoff</h4>
+            <h4 style="margin:18px 0 8px;">Expenses in selected cutoffs</h4>
             <div id="historyExpenseList"></div>
           </div>
         </div>
