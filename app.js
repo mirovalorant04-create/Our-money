@@ -1308,76 +1308,123 @@ function startDashboard() {
 
 
 // ======================================
-// READ-ONLY CUTOFF HISTORY
+// ======================================
+// MULTI-CUTOFF HISTORY (READ ONLY)
 // ======================================
 
 let historyRequestId = 0;
+let historySelectedPeriodIds = [];
 
 function updateHistoryPeriodOptions() {
-  const select = $("historyPeriodSelect");
-  if (!select) return;
+  const container = $("historyPeriodOptions");
+  if (!container) return;
 
-  const previousValue = select.value;
-  select.innerHTML = periods.length
-    ? periods.map(period =>
-        `<option value="${escapeHtml(period.id)}">${escapeHtml(period.label)}</option>`
-      ).join("")
-    : '<option value="">No cutoffs yet</option>';
+  historySelectedPeriodIds = historySelectedPeriodIds.filter(id =>
+    periods.some(period => period.id === id)
+  );
 
-  const nextValue = periods.some(period => period.id === previousValue)
-    ? previousValue
-    : (periods[0]?.id || "");
+  container.innerHTML = periods.length
+    ? periods.map(period => `
+        <label style="display:flex; align-items:center; gap:10px; padding:11px 12px; margin-top:7px; border:1px solid #f1e7e4; border-radius:12px; background:#fff;">
+          <input type="checkbox" data-history-period="${escapeHtml(period.id)}"
+            ${historySelectedPeriodIds.includes(period.id) ? "checked" : ""}
+            style="width:18px; height:18px; accent-color:#bd7188;">
+          <span>${escapeHtml(period.label)}</span>
+        </label>
+      `).join("")
+    : '<p style="color:#8b7777; font-size:13px;">No cutoffs yet.</p>';
 
-  select.value = nextValue;
-  if (nextValue) loadCutoffHistory(nextValue);
-  else {
+  if (historySelectedPeriodIds.length) {
+    loadCutoffHistory(historySelectedPeriodIds);
+  } else {
+    historyRequestId++;
     show("historySummary", false);
-    msg("historyStatus", "No cutoff history yet.");
+    msg("historyStatus", periods.length
+      ? "Select one or more cutoffs to combine their totals."
+      : "No cutoff history yet.");
   }
 }
 
-async function loadCutoffHistory(periodId) {
+$("historyPeriodOptions").addEventListener("change", event => {
+  const checkbox = event.target.closest("[data-history-period]");
+  if (!checkbox) return;
+
+  const periodId = checkbox.dataset.historyPeriod;
+  if (checkbox.checked) {
+    if (!historySelectedPeriodIds.includes(periodId)) {
+      historySelectedPeriodIds.push(periodId);
+    }
+  } else {
+    historySelectedPeriodIds = historySelectedPeriodIds.filter(id => id !== periodId);
+  }
+
+  loadCutoffHistory(historySelectedPeriodIds);
+});
+
+async function loadCutoffHistory(periodIds) {
   const requestId = ++historyRequestId;
-  if (!periodId || !householdId) {
+  const selectedIds = [...periodIds];
+
+  if (!selectedIds.length || !householdId) {
     show("historySummary", false);
-    msg("historyStatus", "Choose a cutoff to view its summary.");
+    msg("historyStatus", "Select one or more cutoffs to combine their totals.");
     return;
   }
 
   show("historySummary", false);
-  msg("historyStatus", "Loading cutoff history...");
+  msg("historyStatus", "Combining selected cutoffs...");
 
   try {
-    const base = ["households", householdId, "periods", periodId];
-    const [salarySnapshot, expenseSnapshot] = await Promise.all([
-      getDocs(collection(db, ...base, "salaries")),
-      getDocs(query(collection(db, ...base, "expenses"), orderBy("date", "desc")))
-    ]);
+    const results = await Promise.all(selectedIds.map(async periodId => {
+      const base = ["households", householdId, "periods", periodId];
+      const [salarySnapshot, expenseSnapshot] = await Promise.all([
+        getDocs(collection(db, ...base, "salaries")),
+        getDocs(query(collection(db, ...base, "expenses"), orderBy("date", "desc")))
+      ]);
+
+      const period = periods.find(item => item.id === periodId);
+      const periodSalaries = {};
+      salarySnapshot.forEach(item => {
+        periodSalaries[item.id] = Number(item.data().amount) || 0;
+      });
+
+      const periodExpenses = expenseSnapshot.docs.map(item => ({
+        id: item.id,
+        ...item.data(),
+        historyPeriodLabel: period?.label || "Selected cutoff"
+      }));
+
+      return { periodSalaries, periodExpenses };
+    }));
 
     if (requestId !== historyRequestId) return;
 
-    const historySalaries = {};
-    salarySnapshot.forEach(item => {
-      historySalaries[item.id] = Number(item.data().amount) || 0;
+    const combinedSalaries = {};
+    const historyExpenses = [];
+
+    results.forEach(result => {
+      Object.entries(result.periodSalaries).forEach(([uid, amount]) => {
+        combinedSalaries[uid] = (combinedSalaries[uid] || 0) + amount;
+      });
+      historyExpenses.push(...result.periodExpenses);
     });
+
+    historyExpenses.sort((a,b) =>
+      String(b.date || "").localeCompare(String(a.date || ""))
+    );
 
     const memberList = Object.entries(members);
     const first = memberList[0];
     const second = memberList[1];
-    const firstIncome = first ? (historySalaries[first[0]] || 0) : 0;
-    const secondIncome = second ? (historySalaries[second[0]] || 0) : 0;
+    const firstIncome = first ? (combinedSalaries[first[0]] || 0) : 0;
+    const secondIncome = second ? (combinedSalaries[second[0]] || 0) : 0;
     const combinedIncome = firstIncome + secondIncome;
-
-    const historyExpenses = expenseSnapshot.docs.map(item => ({
-      id: item.id,
-      ...item.data()
-    }));
     const totalExpenses = historyExpenses.reduce(
-      (sum, item) => sum + (Number(item.amount) || 0), 0
+      (sum, expense) => sum + (Number(expense.amount) || 0), 0
     );
 
-    msg("historyPersonOneLabel", (first?.[1]?.name || "Person 1") + " income");
-    msg("historyPersonTwoLabel", (second?.[1]?.name || "Person 2") + " income");
+    msg("historyPersonOneLabel", (first?.[1]?.name || "Person 1") + " total income");
+    msg("historyPersonTwoLabel", (second?.[1]?.name || "Person 2") + " total income");
     msg("historyPersonOneIncome", money(firstIncome));
     msg("historyPersonTwoIncome", money(secondIncome));
     msg("historyCombinedIncome", money(combinedIncome));
@@ -1390,27 +1437,25 @@ async function loadCutoffHistory(periodId) {
             <div style="min-width:0;">
               <div style="font-weight:600; overflow-wrap:anywhere;">${escapeHtml(expense.description || "Expense")}</div>
               <div style="font-size:12px; color:#8b7777; margin-top:3px;">
-                ${escapeHtml(expense.date || "")} · Paid by ${escapeHtml(expense.spenderName || members[expense.spenderUid]?.name || "Member")}
+                ${escapeHtml(expense.date || "")} · ${escapeHtml(expense.historyPeriodLabel)} · Paid by ${escapeHtml(expense.spenderName || members[expense.spenderUid]?.name || "Member")}
               </div>
             </div>
             <strong style="white-space:nowrap;">−${money(expense.amount)}</strong>
           </div>
         `).join("")
-      : '<p style="color:#8b7777; font-size:13px;">No expenses recorded for this cutoff.</p>';
+      : '<p style="color:#8b7777; font-size:13px;">No expenses recorded in the selected cutoffs.</p>';
 
-    msg("historyStatus", "Read-only summary · " + (periods.find(p => p.id === periodId)?.label || "Selected cutoff"));
+    const labels = selectedIds.map(id =>
+      periods.find(period => period.id === id)?.label || "Cutoff"
+    );
+    msg("historyStatus", "Combined summary · " + labels.join(" + "));
     show("historySummary", true);
   } catch (error) {
     if (requestId !== historyRequestId) return;
-    msg("historyStatus", "Could not load this cutoff: " + friendlyError(error));
+    msg("historyStatus", "Could not load selected cutoffs: " + friendlyError(error));
   }
 }
 
-$("historyPeriodSelect").onchange = event => {
-  loadCutoffHistory(event.target.value);
-};
-
-// ======================================
 // CREATE CUTOFF
 // ======================================
 
