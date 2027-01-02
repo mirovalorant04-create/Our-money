@@ -735,6 +735,7 @@
       </div>
 
         </section>
+        <section class="app-page" id="pageSettings" data-page-panel="settings" hidden></section>
       </div>
       <nav id="bottomNav" aria-label="Main navigation">
         <button type="button" class="nav-item active" data-page="home"><span class="nav-icon">⌂</span><span>Home</span></button>
@@ -752,11 +753,6 @@
       const panels = [...document.querySelectorAll("[data-page-panel]")];
       const navItems = [...document.querySelectorAll(".nav-item")];
       function showPage(page) {
-        if (page === "settings") {
-          const menuButton = document.getElementById("ourMoneyMenuBtn");
-          if (menuButton) menuButton.click();
-          return;
-        }
         panels.forEach(panel => {
           const active = panel.dataset.pagePanel === page;
           panel.classList.toggle("active", active);
@@ -765,6 +761,7 @@
         navItems.forEach(item => item.classList.toggle("active", item.dataset.page === page));
         const content = document.getElementById("appContent");
         if (content) content.scrollTop = 0;
+        if (page === "settings") window.dispatchEvent(new Event("ourmoney:settings-open"));
       }
       navItems.forEach(item => item.addEventListener("click", () => showPage(item.dataset.page)));
       window.addEventListener("ourmoney:show-dashboard", () => showPage("home"));
@@ -772,29 +769,8 @@
   </script>
 
 
-  <script>
-    (() => {
-      const panels=[...document.querySelectorAll("[data-page-panel]")];
-      const items=[...document.querySelectorAll(".nav-item")];
-      function showPage(page){
-        if(page==="settings"){
-          const menu=document.getElementById("ourMoneyMenuBtn");
-          if(menu) menu.click();
-          return;
-        }
-        panels.forEach(panel=>{
-          const active=panel.dataset.pagePanel===page;
-          panel.classList.toggle("active",active);
-          panel.hidden=!active;
-        });
-        items.forEach(item=>item.classList.toggle("active",item.dataset.page===page));
-        const content=document.getElementById("appContent");
-        if(content) content.scrollTop=0;
-      }
-      items.forEach(item=>item.addEventListener("click",()=>showPage(item.dataset.page)));
-    })();
-  </script>
 
-  <script type="module" src="./app.js?v=18"></script>
+
+  <script type="module" src="./app.js?v=21"></script>
 </body>
 </html>
