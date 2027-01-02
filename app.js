@@ -59,7 +59,6 @@ let unsubPeriods;
 let unsubSalaries;
 let unsubExpenses;
 
-let securityReady = false;
 let pinAttempts = 0;
 let pinCooldownUntil = 0;
 let pinChecking = false;
@@ -525,6 +524,9 @@ function setupSecurityUI() {
     $("omPinInput").maxLength = Number($("omPinLength").value);
   };
 }
+
+// Initialize the security interface before Firebase auth listener.
+setupSecurityUI();
 
 function updateMenuInfo() {
   if (!currentUser) return;
@@ -1079,12 +1081,10 @@ function setupPeriodButtons() {
 
   if (!newPeriodButton) return;
 
-  // Remove any existing cutoff action containers and buttons.
   document.querySelectorAll(
     "#periodActions, #editPeriodBtn, #deletePeriodBtn"
   ).forEach(element => element.remove());
 
-  // Create exactly one action container.
   const actions = document.createElement("div");
   actions.id = "periodActions";
 
@@ -1178,7 +1178,7 @@ function startDashboard() {
         unsubSalaries?.();
         unsubExpenses?.();
         salaries = {};
-        expenses = {};
+        expenses = [];
         renderEmptyPeriod();
         return;
       }
@@ -1699,12 +1699,6 @@ function render() {
     };
   });
 }
-
-// ======================================
-// INITIALIZE SECURITY UI
-// ======================================
-
-setupSecurityUI();
 
 // ======================================
 // SERVICE WORKER
