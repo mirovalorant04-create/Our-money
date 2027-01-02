@@ -603,10 +603,6 @@ function setupSecurityUI() {
     loadProfileSettings();
   });
 
-  $("omCloseSettings").onclick = () => {
-    document.querySelector('.nav-item[data-page="home"]')?.click();
-  };
-
   $("omLogout").onclick = () => {
     $("logoutBtn").click();
   };
