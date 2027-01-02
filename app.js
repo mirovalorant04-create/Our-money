@@ -1861,16 +1861,13 @@ function render() {
         const hasSalary = salaries[uid] !== undefined;
 
         return `
-          <details class="salary-management-card" style="border:1px solid #f1e7e4; border-radius:14px; background:#fff; padding:0 14px;">
-            <summary style="display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:54px; cursor:pointer; list-style:none;">
+          <div class="salary-management-card" style="border:1px solid #f1e7e4; border-radius:14px; background:#fff; padding:12px 14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:42px;">
               <span style="font-weight:700; color:#493b3b;">${escapeHtml(member.name)}</span>
-              <span style="display:flex; align-items:center; gap:9px; color:#bd7188; font-weight:700;">
-                ${hasSalary ? money(salaries[uid]) : "No salary recorded"}
-                <span aria-hidden="true" style="font-size:12px;">▼</span>
-              </span>
-            </summary>
+              <span style="color:#bd7188; font-weight:700;">${hasSalary ? money(salaries[uid]) : "No salary recorded"}</span>
+            </div>
 
-            <div style="display:flex; gap:8px; padding:0 0 13px;">
+            <div style="display:flex; gap:8px; padding:8px 0 0;">
               <button
                 type="button"
                 class="salary-edit-btn"
@@ -1891,7 +1888,7 @@ function render() {
                 </button>
               ` : ""}
             </div>
-          </details>
+          </div>
         `;
       }).join("")
     : '<p>No members found.</p>';
