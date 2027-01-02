@@ -529,19 +529,34 @@ function setupSecurityUI() {
     html[data-rumi-theme="dark"] #historySummary [style*="background:#fff8f8"], html[data-rumi-theme="dark"] #historySummary [style*="background:#fbe9ed"] { background:#382a32 !important; color:#f4e9ec !important; border-color:#51404a !important; }
     html[data-rumi-theme="dark"] #newPeriodBtn, html[data-rumi-theme="dark"] #logoutBtn { background:#382a32 !important; color:#efb5c4 !important; }
     /* Improve contrast for the Home dashboard totals in dark mode */
+    /* Home totals: preserve readable white cards and dark amount text */
+    html[data-rumi-theme="dark"] #pageHome > div:has(> #combinedIncome),
+    html[data-rumi-theme="dark"] #pageHome > div:has(> #totalExpenses) {
+      background:#fffaf8 !important;
+      border:1px solid #eadde0 !important;
+      box-shadow:0 4px 14px rgba(0,0,0,.16) !important;
+    }
+    html[data-rumi-theme="dark"] #pageHome #combinedIncome,
+    html[data-rumi-theme="dark"] #pageHome #totalExpenses {
+      color:#493b3b !important;
+      -webkit-text-fill-color:#493b3b !important;
+      opacity:1 !important;
+    }
+    html[data-rumi-theme="dark"] #pageHome > div:has(> #combinedIncome) > p,
+    html[data-rumi-theme="dark"] #pageHome > div:has(> #totalExpenses) > p {
+      color:#8b7777 !important;
+      -webkit-text-fill-color:#8b7777 !important;
+    }
     html[data-rumi-theme="dark"] #pageHome #remainingBalanceLabel {
       color:#ffffff !important;
       -webkit-text-fill-color:#ffffff !important;
       opacity:1 !important;
     }
-    html[data-rumi-theme="dark"] #pageHome #combinedIncome {
+    html[data-rumi-theme="dark"] #pageHome #combinedBalance {
+      border:1.5px solid #ffffff !important;
+      background:rgba(255,255,255,.18) !important;
       color:#ffffff !important;
       -webkit-text-fill-color:#ffffff !important;
-      opacity:1 !important;
-    }
-    html[data-rumi-theme="dark"] #pageHome #totalExpenses {
-      color:#fff3f6 !important;
-      -webkit-text-fill-color:#fff3f6 !important;
     }
     @media (max-width: 480px) {
       #ourMoneyMenu {
