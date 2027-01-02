@@ -1,11 +1,11 @@
 {
-  "name": "Our Money",
-  "short_name": "Our Money",
-  "description": "Our shared money tracker",
+  "name": "RuMi",
+  "short_name": "RuMi",
+  "description": "A shared wallet for two, built around your goals.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f3f6f7",
-  "theme_color": "#172b3a",
+  "background_color": "#fffaf6",
+  "theme_color": "#fffaf6",
   "orientation": "portrait",
   "icons": [
     {
