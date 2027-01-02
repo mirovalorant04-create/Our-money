@@ -396,6 +396,38 @@ function setupSecurityUI() {
       box-shadow: 0 5px 20px rgba(112,76,81,.05);
     }
 
+    .om-section { padding:0; overflow:hidden; }
+    .om-section > summary {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      min-height:54px;
+      padding:17px 19px;
+      cursor:pointer;
+      list-style:none;
+      color:#493b3b;
+      font-size:15px;
+      font-weight:800;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .om-section > summary::-webkit-details-marker { display:none; }
+    .om-section[open] > summary { border-bottom:1px solid #f0e5e3; }
+    .om-chevron { color:#bd7188; font-size:20px; line-height:1; transition:transform .18s ease; }
+    .om-section[open] .om-chevron { transform:rotate(180deg); }
+    .om-section-content { padding:2px 19px 18px; }
+    .om-section-content > p:first-child { margin-top:12px; }
+    .om-account-info { padding:12px 0 4px; }
+    .om-section-subcard {
+      margin-top:18px;
+      padding-top:16px;
+      border-top:1px solid #f0e5e3;
+    }
+    html[data-rumi-theme="dark"] .om-section > summary { color:#f4e9ec; }
+    html[data-rumi-theme="dark"] .om-section[open] > summary,
+    html[data-rumi-theme="dark"] .om-section-subcard { border-color:#443840; }
+    html[data-rumi-theme="dark"] .om-account-info > div:first-child { color:#c8b6bd !important; }
+
     .om-card h3 {
       margin: 0 0 13px;
       color: #493b3b;
@@ -603,73 +635,71 @@ function setupSecurityUI() {
       <div class="om-title">Settings</div>
       <p class="om-muted">Manage your RuMi account.</p>
 
-      <div class="om-card" style="margin-bottom:14px;">
-        <div style="font-size:11px;letter-spacing:1.2px;color:#987f7f;font-weight:700;">SIGNED IN AS</div>
-        <div id="omMenuName" style="font-weight:800;font-size:19px;margin:7px 0 3px;"></div>
-        <div id="omMenuEmail" class="om-muted"></div>
-        <button id="omLockNow" type="button">Lock App Now</button>
-        <button id="omLogout" type="button" class="logout-option">Log Out</button>
-      </div>
+      <details class="om-card om-section" id="omAccountSection">
+        <summary>Account Settings <span class="om-chevron">⌄</span></summary>
+        <div class="om-section-content">
+          <div class="om-account-info">
+            <div style="font-size:11px;letter-spacing:1.2px;color:#987f7f;font-weight:700;">SIGNED IN AS</div>
+            <div id="omMenuName" style="font-weight:800;font-size:19px;margin:7px 0 3px;"></div>
+            <div id="omMenuEmail" class="om-muted"></div>
+          </div>
+          <button id="omLockNow" type="button">Lock App Now</button>
+          <button id="omLogout" type="button" class="logout-option">Log Out</button>
+          <div class="om-section-subcard" id="omAccountCard">
+            <h3>Change Password</h3>
+            <label>Current Password</label>
+            <input id="omCurrentPassword" type="password" autocomplete="current-password">
+            <label>New Password</label>
+            <input id="omNewPassword" type="password" autocomplete="new-password">
+            <button id="omChangePassword">Change Password</button>
+            <p id="omPasswordMessage" class="om-muted"></p>
+          </div>
+        </div>
+      </details>
 
-      <div class="om-card" id="omAppearanceCard">
-        <h3>Appearance</h3>
-        <p class="om-muted">Choose how RuMi looks on this device.</p>
-        <label for="omThemeSelect">Display Mode</label>
-        <select id="omThemeSelect">
-          <option value="light">Light Mode</option>
-          <option value="dark">Dark Mode</option>
-          <option value="system">System Default</option>
-        </select>
-      </div>
+      <details class="om-card om-section" id="omAppearanceCard">
+        <summary>Appearance <span class="om-chevron">⌄</span></summary>
+        <div class="om-section-content">
+          <p class="om-muted">Choose how RuMi looks on this device.</p>
+          <label for="omThemeSelect">Display Mode</label>
+          <select id="omThemeSelect">
+            <option value="light">Light Mode</option>
+            <option value="dark">Dark Mode</option>
+            <option value="system">System Default</option>
+          </select>
+        </div>
+      </details>
 
-      <div class="om-card" id="omProfileCard">
-        <h3>Profile Settings</h3>
+      <details class="om-card om-section" id="omProfileCard">
+        <summary>Profile Settings <span class="om-chevron">⌄</span></summary>
+        <div class="om-section-content">
+          <label>Display Name</label>
+          <input id="omNewName" type="text" placeholder="Your name">
+          <button id="omSaveName">Save Name</button>
+          <p id="omProfileMessage" class="om-muted"></p>
+        </div>
+      </details>
 
-        <label>Display Name</label>
-        <input id="omNewName" type="text" placeholder="Your name">
-
-        <button id="omSaveName">Save Name</button>
-        <p id="omProfileMessage" class="om-muted"></p>
-      </div>
-
-      <div class="om-card" id="omAccountCard">
-        <h3>Account Settings</h3>
-
-        <label>Current Password</label>
-        <input id="omCurrentPassword" type="password" autocomplete="current-password">
-
-        <label>New Password</label>
-        <input id="omNewPassword" type="password" autocomplete="new-password">
-
-        <button id="omChangePassword">Change Password</button>
-        <p id="omPasswordMessage" class="om-muted"></p>
-      </div>
-
-      <div class="om-card">
-        <h3>App PIN</h3>
-        <p class="om-muted">Choose a 4-digit or 6-digit PIN to unlock your app.</p>
-
-        <label>PIN Length</label>
-        <select id="omPinLength">
-          <option value="4">4-digit PIN</option>
-          <option value="6">6-digit PIN</option>
-        </select>
-
-        <button id="omSetPin">Set / Change PIN</button>
-
-        <label>App Lock</label>
-        <select id="omLockToggle">
-          <option value="true">ON</option>
-          <option value="false">OFF</option>
-        </select>
-
-        <p class="om-muted">
-          When enabled, the app locks when you leave it or put it in the background.
-        </p>
-
-        <button id="omForgotPin" class="om-danger">Forgot PIN?</button>
-        <p id="omPinMessage" class="om-muted"></p>
-      </div>
+      <details class="om-card om-section" id="omPinSection">
+        <summary>App PIN <span class="om-chevron">⌄</span></summary>
+        <div class="om-section-content">
+          <p class="om-muted">Choose a 4-digit or 6-digit PIN to unlock your app.</p>
+          <label>PIN Length</label>
+          <select id="omPinLength">
+            <option value="4">4-digit PIN</option>
+            <option value="6">6-digit PIN</option>
+          </select>
+          <button id="omSetPin">Set / Change PIN</button>
+          <label>App Lock</label>
+          <select id="omLockToggle">
+            <option value="true">ON</option>
+            <option value="false">OFF</option>
+          </select>
+          <p class="om-muted">When enabled, the app locks when you leave it or put it in the background.</p>
+          <button id="omForgotPin" class="om-danger">Forgot PIN?</button>
+          <p id="omPinMessage" class="om-muted"></p>
+        </div>
+      </details>
     </div>
 
     <div id="ourMoneyPinLock" hidden>
