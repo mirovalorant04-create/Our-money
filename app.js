@@ -32,7 +32,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAjEp9evYUZ0DqzGYKK_2Ox_7xp6jLxtBE",
+  apiKey: "AIzaSyAn_TZx7LhHGawQx5FhrkPFAjTnvjJzzvM",
   authDomain: "our-money-1bb17.firebaseapp.com",
   projectId: "our-money-1bb17",
   storageBucket: "our-money-1bb17.firebasestorage.app",
@@ -59,7 +59,6 @@ let unsubPeriods;
 let unsubSalaries;
 let unsubExpenses;
 
-let securityReady = false;
 let pinAttempts = 0;
 let pinCooldownUntil = 0;
 let pinChecking = false;
@@ -447,8 +446,6 @@ function setupSecurityUI() {
 
   document.body.appendChild(ui);
 
-  // HAMBURGER MENU
-
   const oldLogout = $("logoutBtn");
 
   if (oldLogout) {
@@ -510,8 +507,6 @@ function setupSecurityUI() {
 
   $("omForgotPin").onclick = recoverForgottenPin;
   $("omForgotLock").onclick = recoverForgottenPin;
-
-  // AUTOMATIC PIN UNLOCK WHEN LAST DIGIT IS ENTERED
 
   $("omPinInput").addEventListener("input", () => {
     const saved = getSavedPin();
@@ -1169,7 +1164,7 @@ function startDashboard() {
         unsubSalaries?.();
         unsubExpenses?.();
         salaries = {};
-        expenses = {};
+        expenses = [];
         renderEmptyPeriod();
         return;
       }
