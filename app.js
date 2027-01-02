@@ -221,6 +221,26 @@ function setupSecurityUI() {
       font-family: inherit;
     }
 
+    #ourMoneySettings {
+      position: static !important;
+      inset: auto !important;
+      z-index: auto !important;
+      width: 100% !important;
+      max-width: 520px !important;
+      margin: 0 auto !important;
+      padding: 4px 0 18px !important;
+      overflow: visible !important;
+      background: transparent !important;
+    }
+    #ourMoneySettings > .om-title,
+    #ourMoneySettings > .om-muted { max-width: none !important; }
+    #ourMoneySettings .om-card { margin-left: auto; margin-right: auto; }
+    #ourMoneySettings .om-back { display: none !important; }
+    #ourMoneySettings .logout-option {
+      background: #f5eeee !important;
+      color: #a65d65 !important;
+    }
+
     /* HAMBURGER BUTTON */
     #ourMoneyMenuBtn {
       display: inline-flex;
@@ -483,27 +503,19 @@ function setupSecurityUI() {
   ui.id = "ourMoneySecurityUI";
 
   ui.innerHTML = `
-    <div id="ourMoneyMenu" hidden>
-      <div style="font-size:11px;letter-spacing:1.2px;color:#987f7f;font-weight:700">
-        SIGNED IN AS
-      </div>
+    <div id="ourMoneyMenu" hidden></div>
 
-      <div id="omMenuName" style="font-weight:800;font-size:19px;margin:7px 0 3px"></div>
-      <div id="omMenuEmail" class="om-muted"></div>
-
-      <div style="height:1px;background:#f0e5e3;margin:17px 0 10px"></div>
-
-      <button id="omOpenProfile">Profile Settings</button>
-      <button id="omOpenAccount">Account Settings</button>
-      <button id="omLockNow">Lock App Now</button>
-      <button id="omLogout" class="logout-option">Log Out</button>
-    </div>
-
-    <div id="ourMoneySettings" hidden>
-      <button class="om-back" id="omCloseSettings">← Back</button>
-
+    <div id="ourMoneySettings">
       <div class="om-title">Settings</div>
       <p class="om-muted">Manage your Our Money account.</p>
+
+      <div class="om-card" style="margin-bottom:14px;">
+        <div style="font-size:11px;letter-spacing:1.2px;color:#987f7f;font-weight:700;">SIGNED IN AS</div>
+        <div id="omMenuName" style="font-weight:800;font-size:19px;margin:7px 0 3px;"></div>
+        <div id="omMenuEmail" class="om-muted"></div>
+        <button id="omLockNow" type="button">Lock App Now</button>
+        <button id="omLogout" type="button" class="logout-option">Log Out</button>
+      </div>
 
       <div class="om-card" id="omProfileCard">
         <h3>Profile Settings</h3>
@@ -578,52 +590,28 @@ function setupSecurityUI() {
   document.body.appendChild(ui);
 
   const oldLogout = $("logoutBtn");
+  if (oldLogout) oldLogout.hidden = true;
 
-  if (oldLogout) {
-    oldLogout.hidden = true;
-
-    const menuButton = document.createElement("button");
-    menuButton.id = "ourMoneyMenuBtn";
-    menuButton.type = "button";
-    menuButton.textContent = "☰";
-    menuButton.title = "Open settings";
-    menuButton.setAttribute("aria-label", "Open settings");
-
-    oldLogout.insertAdjacentElement("afterend", menuButton);
-
-    menuButton.onclick = () => {
-      $("ourMoneyMenu").hidden = !$("ourMoneyMenu").hidden;
-      updateMenuInfo();
-    };
+  const settingsPage = $("pageSettings");
+  if (settingsPage) {
+    settingsPage.appendChild($("ourMoneySettings"));
+    $("ourMoneySettings").hidden = false;
   }
 
+  window.addEventListener("ourmoney:settings-open", () => {
+    updateMenuInfo();
+    loadProfileSettings();
+  });
+
   $("omCloseSettings").onclick = () => {
-    $("ourMoneySettings").hidden = true;
-    $("ourMoneyMenu").hidden = false;
-  };
-
-  $("omOpenProfile").onclick = () => {
-    $("ourMoneyMenu").hidden = true;
-    $("ourMoneySettings").hidden = false;
-    $("omProfileCard").scrollIntoView({ behavior: "smooth" });
-    loadProfileSettings();
-  };
-
-  $("omOpenAccount").onclick = () => {
-    $("ourMoneyMenu").hidden = true;
-    $("ourMoneySettings").hidden = false;
-    $("omAccountCard").scrollIntoView({ behavior: "smooth" });
-    loadProfileSettings();
+    document.querySelector('.nav-item[data-page="home"]')?.click();
   };
 
   $("omLogout").onclick = () => {
-    $("ourMoneyMenu").hidden = true;
     $("logoutBtn").click();
   };
 
   $("omLockNow").onclick = () => {
-    $("ourMoneyMenu").hidden = true;
-
     if (!getSavedPin()) {
       alert("Please set your PIN first in Account Settings.");
       return;
@@ -656,20 +644,6 @@ function setupSecurityUI() {
     $("omPinInput").maxLength = Number($("omPinLength").value);
   };
 
-  // Close the menu when tapping outside it.
-  document.addEventListener("click", event => {
-    const menu = $("ourMoneyMenu");
-    const menuButton = $("ourMoneyMenuBtn");
-
-    if (!menu || menu.hidden) return;
-
-    if (
-      !menu.contains(event.target) &&
-      !menuButton?.contains(event.target)
-    ) {
-      menu.hidden = true;
-    }
-  });
 }
 
 function updateMenuInfo() {
@@ -996,7 +970,6 @@ onAuthStateChanged(auth, async user => {
 
   $("ourMoneyPinLock").hidden = true;
   $("ourMoneyMenu").hidden = true;
-  $("ourMoneySettings").hidden = true;
 
   if (!user) return;
 
