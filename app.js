@@ -507,7 +507,7 @@ function setupSecurityUI() {
 
     <div id="ourMoneySettings">
       <div class="om-title">Settings</div>
-      <p class="om-muted">Manage your Our Money account.</p>
+      <p class="om-muted">Manage your RuMi account.</p>
 
       <div class="om-card" style="margin-bottom:14px;">
         <div style="font-size:11px;letter-spacing:1.2px;color:#987f7f;font-weight:700;">SIGNED IN AS</div>
@@ -570,7 +570,7 @@ function setupSecurityUI() {
     <div id="ourMoneyPinLock" hidden>
       <div class="om-lock-inner">
         <div style="font-size:48px;margin-bottom:15px">♡</div>
-        <div class="om-title">Our Money</div>
+        <div class="om-title">RuMi</div>
         <p class="om-muted">Enter your PIN to unlock your shared wallet.</p>
 
         <input
