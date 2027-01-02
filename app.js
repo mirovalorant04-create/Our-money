@@ -32,7 +32,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAjEp9evYUZ0DqzGYKK_2Ox_7xp6jLxtBE",
+  apiKey: "AIzaSyAjEp9evYUZ0qzGYKK_2Ox_7xp6jLxtBE",
   authDomain: "our-money-1bb17.firebaseapp.com",
   projectId: "our-money-1bb17",
   storageBucket: "our-money-1bb17.firebasestorage.app",
@@ -447,8 +447,6 @@ function setupSecurityUI() {
 
   document.body.appendChild(ui);
 
-  // HAMBURGER MENU
-
   const oldLogout = $("logoutBtn");
 
   if (oldLogout) {
@@ -510,8 +508,6 @@ function setupSecurityUI() {
 
   $("omForgotPin").onclick = recoverForgottenPin;
   $("omForgotLock").onclick = recoverForgottenPin;
-
-  // AUTOMATIC PIN UNLOCK WHEN LAST DIGIT IS ENTERED
 
   $("omPinInput").addEventListener("input", () => {
     const saved = getSavedPin();
@@ -804,8 +800,6 @@ async function recoverForgottenPin() {
   }
 }
 
-// LOCK WHEN APP GOES TO BACKGROUND
-
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     lockApp();
@@ -1077,36 +1071,51 @@ $("joinWalletBtn").onclick = async () => {
 };
 
 // ======================================
-// CUTOFF ACTION BUTTONS
+// CUTOFF ACTION BUTTONS - DUPLICATE FIX
 // ======================================
 
 function setupPeriodButtons() {
-  if ($("periodActions")) return;
+  const newPeriodButton = $("newPeriodBtn");
 
+  if (!newPeriodButton) return;
+
+  // Remove any existing cutoff action containers and buttons.
+  document.querySelectorAll(
+    "#periodActions, #editPeriodBtn, #deletePeriodBtn"
+  ).forEach(element => element.remove());
+
+  // Create exactly one action container.
   const actions = document.createElement("div");
   actions.id = "periodActions";
+
   actions.style.cssText = `
-    display:flex;
-    gap:10px;
-    margin-top:12px;
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
   `;
 
   actions.innerHTML = `
-    <button id="editPeriodBtn" type="button"
-      style="flex:1;background:#fbe9ed;color:#c8758d">
+    <button
+      id="editPeriodBtn"
+      type="button"
+      style="flex:1;background:#fbe9ed;color:#c8758d"
+    >
       Edit Cutoff
     </button>
 
-    <button id="deletePeriodBtn" type="button"
-      style="flex:1;background:#f7eeee;color:#b65f6c">
+    <button
+      id="deletePeriodBtn"
+      type="button"
+      style="flex:1;background:#f7eeee;color:#b65f6c"
+    >
       Delete Cutoff
     </button>
   `;
 
-  $("newPeriodBtn").insertAdjacentElement("afterend", actions);
+  newPeriodButton.insertAdjacentElement("afterend", actions);
 
-  $("editPeriodBtn").onclick = editPeriod;
-  $("deletePeriodBtn").onclick = removePeriod;
+  $("editPeriodBtn").addEventListener("click", editPeriod);
+  $("deletePeriodBtn").addEventListener("click", removePeriod);
 }
 
 // ======================================
