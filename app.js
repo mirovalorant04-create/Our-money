@@ -1821,6 +1821,7 @@ $("addExpenseBtn").onclick = async () => {
 // ======================================
 
 function renderEmptyPeriod() {
+  if ($("currentCutoffLabel")) $("currentCutoffLabel").textContent = "No cutoff selected";
   $("combinedIncome").textContent = money(0);
   $("totalExpenses").textContent = money(0);
   $("combinedBalance").textContent = money(0);
@@ -1850,6 +1851,9 @@ function render() {
     return;
   }
 
+  const currentPeriod = periods.find(period => period.id === selectedPeriod);
+  if ($("currentCutoffLabel")) $("currentCutoffLabel").textContent = currentPeriod?.label || "Current cutoff";
+
   const list = Object.entries(members);
   const spent = {};
   let totalExpenses = 0;
@@ -1876,7 +1880,7 @@ function render() {
     const balance = income - (spent[uid] || 0);
     const person = index === 0 ? "One" : "Two";
 
-    $(`person${person}Name`).textContent = member.name;
+    $(`person${person}Name`).textContent = member.name + "'s income";
     $(`person${person}Income`).textContent = money(income);
     $(`person${person}Balance`).textContent = money(balance);
   });
