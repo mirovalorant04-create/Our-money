@@ -23,7 +23,9 @@ import {
   serverTimestamp,
   writeBatch,
   runTransaction,
-  deleteDoc
+  deleteDoc,
+  getDocs,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -338,10 +340,56 @@ $("joinWalletBtn").onclick = async () => {
   }
 };
 
+// CUTOFF ACTION BUTTONS
+function setupPeriodButtons() {
+  if ($("periodActions")) return;
+
+  const actions = document.createElement("div");
+  actions.id = "periodActions";
+  actions.style.cssText = `
+    display:flex;
+    gap:10px;
+    margin-top:12px;
+  `;
+
+  actions.innerHTML = `
+    <button
+      id="editPeriodBtn"
+      type="button"
+      style="
+        flex:1;
+        background:#fbe9ed;
+        color:#c8758d;
+      "
+    >
+      Edit Cutoff
+    </button>
+
+    <button
+      id="deletePeriodBtn"
+      type="button"
+      style="
+        flex:1;
+        background:#f7eeee;
+        color:#b65f6c;
+      "
+    >
+      Delete Cutoff
+    </button>
+  `;
+
+  $("newPeriodBtn").insertAdjacentElement("afterend", actions);
+
+  $("editPeriodBtn").onclick = editPeriod;
+  $("deletePeriodBtn").onclick = removePeriod;
+}
+
 // DASHBOARD
 function startDashboard() {
   show("walletSetup", false);
   show("dashboard", true);
+
+  setupPeriodButtons();
 
   unsubMembers?.();
 
@@ -381,18 +429,25 @@ function startDashboard() {
         ...item.data()
       }));
 
+      $("periodSelect").innerHTML = periods.length
+        ? periods.map(p =>
+            `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`
+          ).join("")
+        : `<option value="">No cutoffs yet</option>`;
+
       if (!periods.length) {
-        createPeriod();
+        selectedPeriod = "";
+        unsubSalaries?.();
+        unsubExpenses?.();
+        salaries = {};
+        expenses = {};
+        renderEmptyPeriod();
         return;
       }
 
       if (!periods.some(p => p.id === selectedPeriod)) {
         selectedPeriod = periods[0].id;
       }
-
-      $("periodSelect").innerHTML = periods.map(p =>
-        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.label)}</option>`
-      ).join("");
 
       $("periodSelect").value = selectedPeriod;
 
@@ -406,7 +461,7 @@ function startDashboard() {
 
 // CREATE CUTOFF
 async function createPeriod() {
-  const label = prompt("Cut-off label (example: January 1–15, 2027):");
+  const label = prompt("Cutoff label (example: January 1–15, 2027):");
 
   if (!label?.trim()) return;
 
@@ -427,6 +482,140 @@ async function createPeriod() {
 
 $("newPeriodBtn").onclick = createPeriod;
 
+// EDIT CUTOFF
+async function editPeriod() {
+  const period = periods.find(p => p.id === selectedPeriod);
+
+  if (!period) {
+    alert("Please select a cutoff first.");
+    return;
+  }
+
+  const newLabel = prompt(
+    "Edit cutoff name:",
+    period.label || ""
+  );
+
+  if (newLabel === null) return;
+
+  if (!newLabel.trim()) {
+    alert("Cutoff name cannot be empty.");
+    return;
+  }
+
+  try {
+    await updateDoc(
+      doc(db, "households", householdId, "periods", selectedPeriod),
+      {
+        label: newLabel.trim(),
+        updatedAt: serverTimestamp()
+      }
+    );
+
+    msg("salaryMessage", "Cutoff name updated successfully.");
+  } catch (error) {
+    alert("Unable to edit cutoff: " + friendlyError(error));
+  }
+}
+
+// DELETE ALL DOCUMENTS IN BATCHES
+async function deleteDocumentsInBatches(snapshot) {
+  const docs = snapshot.docs;
+
+  for (let i = 0; i < docs.length; i += 450) {
+    const batch = writeBatch(db);
+
+    docs.slice(i, i + 450).forEach(item => {
+      batch.delete(item.ref);
+    });
+
+    await batch.commit();
+  }
+}
+
+// DELETE CUTOFF
+async function removePeriod() {
+  const period = periods.find(p => p.id === selectedPeriod);
+
+  if (!period) {
+    alert("Please select a cutoff first.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `DELETE CUTOFF?\n\n` +
+    `${period.label}\n\n` +
+    `This will permanently delete:\n` +
+    `• All salaries recorded in this cutoff\n` +
+    `• All expenses recorded in this cutoff\n\n` +
+    `Other cutoffs will NOT be affected.\n\n` +
+    `Are you sure?`
+  );
+
+  if (!confirmed) return;
+
+  const periodId = selectedPeriod;
+
+  try {
+    msg("salaryMessage", "Deleting cutoff and its records...");
+
+    unsubSalaries?.();
+    unsubExpenses?.();
+
+    const periodRef = doc(
+      db,
+      "households",
+      householdId,
+      "periods",
+      periodId
+    );
+
+    const salariesRef = collection(
+      db,
+      "households",
+      householdId,
+      "periods",
+      periodId,
+      "salaries"
+    );
+
+    const expensesRef = collection(
+      db,
+      "households",
+      householdId,
+      "periods",
+      periodId,
+      "expenses"
+    );
+
+    const [salarySnapshot, expenseSnapshot] = await Promise.all([
+      getDocs(salariesRef),
+      getDocs(expensesRef)
+    ]);
+
+    await deleteDocumentsInBatches(salarySnapshot);
+    await deleteDocumentsInBatches(expenseSnapshot);
+
+    await deleteDoc(periodRef);
+
+    salaries = {};
+    expenses = [];
+    selectedPeriod = "";
+
+    msg("salaryMessage", "Cutoff and its records have been deleted.");
+  } catch (error) {
+    alert(
+      "Unable to delete cutoff.\n\n" +
+      friendlyError(error) +
+      "\n\nPlease check your Firestore security rules."
+    );
+
+    watchSalaries();
+    watchExpenses();
+  }
+}
+
+// SELECT CUTOFF
 $("periodSelect").onchange = event => {
   selectedPeriod = event.target.value;
   watchSalaries();
@@ -439,7 +628,10 @@ function watchSalaries() {
   unsubSalaries?.();
   salaries = {};
 
-  if (!selectedPeriod) return;
+  if (!selectedPeriod) {
+    renderEmptyPeriod();
+    return;
+  }
 
   unsubSalaries = onSnapshot(
     collection(
@@ -470,7 +662,7 @@ async function editSalary(uid) {
   if (!members[uid]) return;
 
   const memberName = members[uid].name || "Member";
-  const currentAmount = salaries[uid] || "";
+  const currentAmount = salaries[uid] ?? "";
 
   const entered = prompt(
     `Enter ${memberName}'s salary for this cutoff:`,
@@ -557,7 +749,10 @@ function watchExpenses() {
   unsubExpenses?.();
   expenses = [];
 
-  if (!selectedPeriod) return;
+  if (!selectedPeriod) {
+    renderEmptyPeriod();
+    return;
+  }
 
   unsubExpenses = onSnapshot(
     query(
@@ -635,9 +830,33 @@ $("addExpenseBtn").onclick = async () => {
   }
 };
 
+// EMPTY CUTOFF DISPLAY
+function renderEmptyPeriod() {
+  $("combinedIncome").textContent = money(0);
+  $("totalExpenses").textContent = money(0);
+  $("combinedBalance").textContent = money(0);
+
+  $("personOneIncome").textContent = money(0);
+  $("personTwoIncome").textContent = money(0);
+  $("personOneBalance").textContent = money(0);
+  $("personTwoBalance").textContent = money(0);
+
+  $("salaryManagementList").innerHTML =
+    '<p>No cutoff selected. Create a new cutoff to start recording money.</p>';
+
+  $("expenseCount").textContent = "No expenses yet.";
+  $("expenseList").innerHTML = '<p>No expenses yet.</p>';
+
+  msg("salaryMessage", "");
+  msg("expenseMessage", "");
+}
+
 // DISPLAY TOTALS
 function render() {
-  if (!periods.length || !selectedPeriod) return;
+  if (!selectedPeriod) {
+    renderEmptyPeriod();
+    return;
+  }
 
   const list = Object.entries(members);
   const spent = {};
@@ -666,11 +885,11 @@ function render() {
     const person = index === 0 ? "One" : "Two";
 
     $(`person${person}Name`).textContent = member.name;
-    $(`person${person}Income`).textContent = "Income: " + money(income);
+    $(`person${person}Income`).textContent = money(income);
     $(`person${person}Balance`).textContent = money(balance);
   });
 
-  // RENDER SALARY MANAGEMENT
+  // SALARY MANAGEMENT
   $("salaryManagementList").innerHTML = list.length
     ? list.map(([uid, member]) => {
         const hasSalary = salaries[uid] !== undefined;
@@ -710,6 +929,7 @@ function render() {
       }).join("")
     : '<p>No members found.</p>';
 
+  // EXPENSE LIST
   $("expenseCount").textContent = expenses.length + " item(s)";
 
   $("expenseList").innerHTML = expenses.length
