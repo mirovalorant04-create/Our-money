@@ -607,44 +607,32 @@
       </header>
       <div id="appContent">
         <section class="app-page active" id="pageHome" data-page-panel="home">
-      <div style="margin-bottom:20px;">
-        <p style="margin-bottom:7px;">Combined balance</p>
-        <div id="combinedBalance">₱0.00</div>
-      </div>
-
-      <div style="display:flex; gap:12px; margin-bottom:25px;">
-        <div style="flex:1; min-width:0;">
-          <p style="margin-bottom:7px;">Total income</p>
-          <div id="combinedIncome">₱0.00</div>
-        </div>
-        <div style="flex:1; min-width:0;">
-          <p style="margin-bottom:7px;">Expenses</p>
-          <div id="totalExpenses">₱0.00</div>
-        </div>
-      </div>
-
-      <h2>Our savings</h2>
-
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px;">
-          <p style="margin:0;">PERSON ONE</p>
-          <h3 id="personOneName">Member 1</h3>
-          <p style="margin-bottom:4px;">Balance</p>
-          <div id="personOneBalance">₱0.00</div>
-          <p style="margin-bottom:4px;">Income</p>
-          <div id="personOneIncome">₱0.00</div>
-        </div>
-
-        <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px;">
-          <p style="margin:0;">PERSON TWO</p>
-          <h3 id="personTwoName">Member 2</h3>
-          <p style="margin-bottom:4px;">Balance</p>
-          <div id="personTwoBalance">₱0.00</div>
-          <p style="margin-bottom:4px;">Income</p>
-          <div id="personTwoIncome">₱0.00</div>
-        </div>
-      </div>
-
+          <div style="margin-bottom:18px;">
+            <p style="margin:0 0 3px; font-size:11px; font-weight:800; letter-spacing:1.2px; color:#bd7188;">CURRENT CUTOFF</p>
+            <h2 id="currentCutoffLabel" style="margin:0; font-size:21px;">Loading cutoff...</h2>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;">
+            <div style="background:white; border:1px solid #f1e7e4; border-radius:18px; padding:16px 14px; box-shadow:var(--shadow); min-width:0;">
+              <p id="personOneName" style="margin:0 0 7px; font-size:12px; font-weight:700; color:#8b7777;">Your income</p>
+              <div id="personOneIncome" style="font-size:18px; font-weight:800; color:#493b3b; overflow-wrap:anywhere;">₱0.00</div>
+            </div>
+            <div style="background:white; border:1px solid #f1e7e4; border-radius:18px; padding:16px 14px; box-shadow:var(--shadow); min-width:0;">
+              <p id="personTwoName" style="margin:0 0 7px; font-size:12px; font-weight:700; color:#8b7777;">Russel's income</p>
+              <div id="personTwoIncome" style="font-size:18px; font-weight:800; color:#493b3b; overflow-wrap:anywhere;">₱0.00</div>
+            </div>
+          </div>
+          <div style="background:white; border:1px solid #f1e7e4; border-radius:18px; padding:17px; margin-bottom:12px; box-shadow:var(--shadow);">
+            <p style="margin:0 0 6px; font-size:12px; font-weight:700; color:#8b7777;">COMBINED INCOME</p>
+            <div id="combinedIncome" style="font-size:23px; font-weight:800; color:#493b3b;">₱0.00</div>
+          </div>
+          <div style="background:white; border:1px solid #f1e7e4; border-radius:18px; padding:17px; margin-bottom:12px; box-shadow:var(--shadow);">
+            <p style="margin:0 0 6px; font-size:12px; font-weight:700; color:#8b7777;">TOTAL EXPENSES</p>
+            <div id="totalExpenses" style="font-size:23px; font-weight:800; color:#493b3b;">₱0.00</div>
+          </div>
+          <div style="background:linear-gradient(135deg,#e9a6b5,#d98fa3); border-radius:21px; padding:20px 18px; box-shadow:0 12px 28px rgba(201,117,141,.18);">
+            <p style="margin:0 0 5px; color:rgba(255,255,255,.88); font-size:12px; font-weight:700;">REMAINING BALANCE</p>
+            <div id="combinedBalance" style="font-size:30px; font-weight:800; letter-spacing:-.8px; color:white; overflow-wrap:anywhere;">₱0.00</div>
+          </div>
         </section>
         <section class="app-page" id="pageExpenses" data-page-panel="expenses" hidden>
       <div style="background:white; border:1px solid #f1e7e4; border-radius:20px; padding:18px; margin-top:20px;">
