@@ -576,10 +576,8 @@ function setupSecurityUI() {
     }
 
 
-    /* Settings title and bottom navigation label: light text in dark mode */
-    html[data-rumi-theme="dark"] #ourMoneySettings > .om-title,
-    html[data-rumi-theme="dark"] #bottomNav .nav-item[data-page="settings"],
-    html[data-rumi-theme="dark"] #bottomNav .nav-item[data-page="settings"] span {
+    /* Keep the Settings page title light in dark mode; navigation items share the same theme colors. */
+    html[data-rumi-theme="dark"] #ourMoneySettings > .om-title {
       color: #f4e9ec !important;
       -webkit-text-fill-color: #f4e9ec !important;
       opacity: 1 !important;
