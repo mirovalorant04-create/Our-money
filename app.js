@@ -1173,11 +1173,7 @@ $("createWalletBtn").onclick = async () => {
 
     householdId = householdRef.id;
 
-    alert("Your invite code is:
-
-" + code + "
-
-Send this privately to your partner.");
+    alert("Your invite code is:\n\n" + code + "\n\nSend this privately to your partner.");
 
     startDashboard();
     updateMenuInfo();
