@@ -1797,8 +1797,8 @@ function renderEmptyPeriod() {
 
   $("personOneIncome").textContent = money(0);
   $("personTwoIncome").textContent = money(0);
-  $("personOneBalance").textContent = money(0);
-  $("personTwoBalance").textContent = money(0);
+  if ($("personOneBalance")) $("personOneBalance").textContent = money(0);
+  if ($("personTwoBalance")) $("personTwoBalance").textContent = money(0);
 
   $("salaryManagementList").innerHTML =
     '<p>No cutoff selected. Create a new cutoff to start recording money.</p>';
@@ -1851,7 +1851,9 @@ function render() {
 
     $(`person${person}Name`).textContent = member.name + "'s income";
     $(`person${person}Income`).textContent = money(income);
-    $(`person${person}Balance`).textContent = money(balance);
+    if ($(`person${person}Balance`)) {
+      $(`person${person}Balance`).textContent = money(balance);
+    }
   });
 
   $("salaryManagementList").innerHTML = list.length
