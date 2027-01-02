@@ -1,4 +1,3 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
@@ -7,7 +6,10 @@ import {
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
   onAuthStateChanged,
-  signOut
+  signOut,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
@@ -56,6 +58,10 @@ let unsubPeriods;
 let unsubSalaries;
 let unsubExpenses;
 
+let securityReady = false;
+let pinAttempts = 0;
+let pinCooldownUntil = 0;
+
 const money = n => new Intl.NumberFormat("en-PH", {
   style: "currency",
   currency: "PHP"
@@ -75,15 +81,15 @@ const msg = (id, value) => {
 function friendlyError(error) {
   const errors = {
     "auth/invalid-email": "Please enter a valid email address.",
-    "auth/email-already-in-use": "This email is already registered. Please log in or reset your password.",
+    "auth/email-already-in-use": "This email is already registered.",
     "auth/weak-password": "Your password must be at least 6 characters.",
-    "auth/invalid-credential": "Incorrect email or password. Try resetting your password.",
+    "auth/invalid-credential": "Incorrect email or password.",
     "auth/user-not-found": "No account found with this email.",
-    "auth/wrong-password": "Incorrect password. Please reset your password.",
+    "auth/wrong-password": "Incorrect password.",
     "auth/missing-password": "Please enter your password.",
     "auth/too-many-requests": "Too many attempts. Please try again later.",
-    "auth/network-request-failed": "Network error. Please check your internet connection.",
-    "auth/api-key-not-valid": "Firebase API key is invalid. Please check your Firebase configuration."
+    "auth/network-request-failed": "Please check your internet connection.",
+    "auth/requires-recent-login": "Please log in again before changing your password."
   };
 
   return errors[error.code] || error.message;
@@ -113,7 +119,671 @@ function cleanup() {
   unsubExpenses?.();
 }
 
+// ======================================
+// PIN SECURITY HELPERS
+// ======================================
+
+function pinStorageKey() {
+  return currentUser ? `ourmoney_pin_${currentUser.uid}` : "";
+}
+
+function lockStorageKey() {
+  return currentUser ? `ourmoney_lock_${currentUser.uid}` : "";
+}
+
+function getSavedPin() {
+  if (!pinStorageKey()) return null;
+
+  try {
+    return JSON.parse(localStorage.getItem(pinStorageKey()));
+  } catch {
+    return null;
+  }
+}
+
+function isAppLockEnabled() {
+  if (!lockStorageKey()) return false;
+  return localStorage.getItem(lockStorageKey()) !== "false";
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes)
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+async function hashPin(pin, saltHex) {
+  const encoder = new TextEncoder();
+
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(pin),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+
+  const salt = new Uint8Array(
+    saltHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16))
+  );
+
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt,
+      iterations: 200000,
+      hash: "SHA-256"
+    },
+    keyMaterial,
+    256
+  );
+
+  return bytesToHex(new Uint8Array(bits));
+}
+
+async function savePin(pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const saltHex = bytesToHex(salt);
+  const hash = await hashPin(pin, saltHex);
+
+  localStorage.setItem(
+    pinStorageKey(),
+    JSON.stringify({
+      salt: saltHex,
+      hash,
+      length: pin.length
+    })
+  );
+
+  localStorage.setItem(lockStorageKey(), "true");
+}
+
+async function verifyPin(pin) {
+  const saved = getSavedPin();
+
+  if (!saved || pin.length !== saved.length) return false;
+
+  const hash = await hashPin(pin, saved.salt);
+  return hash === saved.hash;
+}
+
+// ======================================
+// SECURITY UI
+// ======================================
+
+function setupSecurityUI() {
+  if ($("ourMoneySecurityUI")) return;
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    #ourMoneySecurityUI {
+      font-family: inherit;
+    }
+
+    #ourMoneyMenuBtn {
+      border: none;
+      background: #fbe9ed;
+      color: #bd7188;
+      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    #ourMoneyMenu {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 9998;
+      width: min(290px, calc(100vw - 32px));
+      padding: 18px;
+      border-radius: 20px;
+      background: #fffaf6;
+      color: #493b3b;
+      box-shadow: 0 8px 35px #0002;
+      border: 1px solid #f2e5e3;
+    }
+
+    #ourMoneyMenu button,
+    #ourMoneySettings button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      margin-top: 9px;
+      background: #fbe9ed;
+      color: #ad647c;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #ourMoneyMenu .logout-option {
+      background: #f5eeee;
+      color: #a65d65;
+    }
+
+    #ourMoneySettings,
+    #ourMoneyPinLock {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: #fffaf6;
+      color: #493b3b;
+      overflow-y: auto;
+      padding: 24px 18px;
+      box-sizing: border-box;
+    }
+
+    #ourMoneySettings[hidden],
+    #ourMoneyPinLock[hidden],
+    #ourMoneyMenu[hidden] {
+      display: none !important;
+    }
+
+    .om-card {
+      background: white;
+      border: 1px solid #f0e5e3;
+      border-radius: 17px;
+      padding: 17px;
+      margin: 13px 0;
+    }
+
+    .om-card label {
+      display: block;
+      font-size: 13px;
+      margin: 12px 0 6px;
+      color: #8c7474;
+    }
+
+    .om-card input,
+    .om-card select,
+    #omPinInput {
+      box-sizing: border-box;
+      width: 100%;
+      border: 1px solid #eadcda;
+      background: #fffaf8;
+      padding: 13px;
+      border-radius: 11px;
+      font-size: 16px;
+      color: #493b3b;
+    }
+
+    .om-back {
+      width: auto !important;
+      padding: 10px 16px !important;
+      margin: 0 0 20px !important;
+    }
+
+    .om-danger {
+      background: #f6e8e8 !important;
+      color: #a34f5d !important;
+    }
+
+    #ourMoneyPinLock {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    #ourMoneyPinLock .om-lock-inner {
+      width: min(340px, 100%);
+    }
+
+    #omPinInput {
+      text-align: center;
+      letter-spacing: 12px;
+      font-size: 26px;
+      margin: 18px 0;
+    }
+
+    .om-muted {
+      color: #927e7e;
+      font-size: 13px;
+    }
+
+    .om-title {
+      font-size: 23px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const ui = document.createElement("div");
+  ui.id = "ourMoneySecurityUI";
+
+  ui.innerHTML = `
+    <div id="ourMoneyMenu" hidden>
+      <div style="font-size:12px;color:#987f7f">SIGNED IN AS</div>
+      <div id="omMenuName" style="font-weight:700;font-size:18px;margin:5px 0"></div>
+      <div id="omMenuEmail" class="om-muted"></div>
+
+      <button id="omOpenProfile">Profile Settings</button>
+      <button id="omOpenAccount">Account Settings</button>
+      <button id="omLockNow">Lock App Now</button>
+      <button id="omLogout" class="logout-option">Log Out</button>
+    </div>
+
+    <div id="ourMoneySettings" hidden>
+      <button class="om-back" id="omCloseSettings">← Back</button>
+
+      <div class="om-title">Settings</div>
+      <p class="om-muted">Manage your Our Money account.</p>
+
+      <div class="om-card" id="omProfileCard">
+        <h3>Profile Settings</h3>
+        <label>Display Name</label>
+        <input id="omNewName" type="text" placeholder="Your name">
+        <button id="omSaveName">Save Name</button>
+        <p id="omProfileMessage" class="om-muted"></p>
+      </div>
+
+      <div class="om-card" id="omAccountCard">
+        <h3>Account Settings</h3>
+
+        <label>Current Password</label>
+        <input id="omCurrentPassword" type="password" autocomplete="current-password">
+
+        <label>New Password</label>
+        <input id="omNewPassword" type="password" autocomplete="new-password">
+
+        <button id="omChangePassword">Change Password</button>
+        <p id="omPasswordMessage" class="om-muted"></p>
+      </div>
+
+      <div class="om-card">
+        <h3>App PIN</h3>
+        <p class="om-muted">Choose a 4-digit or 6-digit PIN to unlock your app.</p>
+
+        <label>PIN Length</label>
+        <select id="omPinLength">
+          <option value="4">4-digit PIN</option>
+          <option value="6">6-digit PIN</option>
+        </select>
+
+        <button id="omSetPin">Set / Change PIN</button>
+
+        <label>App Lock</label>
+        <select id="omLockToggle">
+          <option value="true">ON</option>
+          <option value="false">OFF</option>
+        </select>
+
+        <p class="om-muted">
+          When enabled, the app locks when you leave it or put it in the background.
+        </p>
+
+        <button id="omForgotPin" class="om-danger">Forgot PIN?</button>
+        <p id="omPinMessage" class="om-muted"></p>
+      </div>
+    </div>
+
+    <div id="ourMoneyPinLock" hidden>
+      <div class="om-lock-inner">
+        <div style="font-size:48px;margin-bottom:15px">♡</div>
+        <div class="om-title">Our Money</div>
+        <p class="om-muted">Enter your PIN to unlock your shared wallet.</p>
+        <input
+          id="omPinInput"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="••••"
+        >
+        <button id="omUnlockBtn">Unlock</button>
+        <p id="omLockMessage" class="om-muted"></p>
+        <button id="omForgotLock" class="om-danger">Forgot PIN?</button>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(ui);
+
+  // Replace existing logout button with hamburger
+  const oldLogout = $("logoutBtn");
+
+  if (oldLogout) {
+    oldLogout.hidden = true;
+
+    const menuButton = document.createElement("button");
+    menuButton.id = "ourMoneyMenuBtn";
+    menuButton.type = "button";
+    menuButton.textContent = "☰";
+    menuButton.title = "Settings";
+
+    oldLogout.insertAdjacentElement("afterend", menuButton);
+
+    menuButton.onclick = () => {
+      $("ourMoneyMenu").hidden = !$("ourMoneyMenu").hidden;
+      updateMenuInfo();
+    };
+  }
+
+  $("omCloseSettings").onclick = () => {
+    $("ourMoneySettings").hidden = true;
+    $("ourMoneyMenu").hidden = false;
+  };
+
+  $("omOpenProfile").onclick = () => {
+    $("ourMoneyMenu").hidden = true;
+    $("ourMoneySettings").hidden = false;
+    $("omProfileCard").scrollIntoView({ behavior: "smooth" });
+    loadProfileSettings();
+  };
+
+  $("omOpenAccount").onclick = () => {
+    $("ourMoneyMenu").hidden = true;
+    $("ourMoneySettings").hidden = false;
+    $("omAccountCard").scrollIntoView({ behavior: "smooth" });
+    loadProfileSettings();
+  };
+
+  $("omLogout").onclick = () => {
+    $("ourMoneyMenu").hidden = true;
+    $("logoutBtn").click();
+  };
+
+  $("omLockNow").onclick = () => {
+    $("ourMoneyMenu").hidden = true;
+
+    if (!getSavedPin()) {
+      alert("Please set your PIN first in Account Settings.");
+      return;
+    }
+
+    lockApp();
+  };
+
+  $("omSaveName").onclick = saveProfileName;
+  $("omChangePassword").onclick = changeAccountPassword;
+  $("omSetPin").onclick = setOrChangePin;
+  $("omLockToggle").onchange = changeLockSetting;
+
+  $("omForgotPin").onclick = recoverForgottenPin;
+  $("omForgotLock").onclick = recoverForgottenPin;
+  $("omUnlockBtn").onclick = unlockApp;
+
+  $("omPinInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") unlockApp();
+  });
+
+  $("omPinLength").onchange = () => {
+    $("omPinInput").maxLength = Number($("omPinLength").value);
+  };
+}
+
+function updateMenuInfo() {
+  if (!currentUser) return;
+
+  $("omMenuEmail").textContent = currentUser.email || "";
+
+  const name = members[currentUser.uid]?.name || currentUser.email;
+  $("omMenuName").textContent = name;
+}
+
+function loadProfileSettings() {
+  if (!currentUser) return;
+
+  $("omNewName").value =
+    members[currentUser.uid]?.name || "";
+
+  const saved = getSavedPin();
+
+  $("omPinLength").value = saved?.length || "4";
+  $("omLockToggle").value = String(isAppLockEnabled());
+}
+
+// ======================================
+// PROFILE SETTINGS
+// ======================================
+
+async function saveProfileName() {
+  const name = $("omNewName").value.trim();
+
+  if (!name) {
+    msg("omProfileMessage", "Please enter a display name.");
+    return;
+  }
+
+  try {
+    const batch = writeBatch(db);
+
+    batch.set(
+      doc(db, "profiles", currentUser.uid),
+      { name },
+      { merge: true }
+    );
+
+    batch.set(
+      doc(
+        db,
+        "households",
+        householdId,
+        "members",
+        currentUser.uid
+      ),
+      { name },
+      { merge: true }
+    );
+
+    await batch.commit();
+
+    if (members[currentUser.uid]) {
+      members[currentUser.uid].name = name;
+    }
+
+    updateMenuInfo();
+
+    msg("omProfileMessage", "Your display name has been updated.");
+    render();
+  } catch (error) {
+    msg("omProfileMessage", friendlyError(error));
+  }
+}
+
+// ======================================
+// CHANGE PASSWORD
+// ======================================
+
+async function changeAccountPassword() {
+  const currentPassword = $("omCurrentPassword").value;
+  const newPassword = $("omNewPassword").value;
+
+  if (!currentPassword || !newPassword) {
+    msg("omPasswordMessage", "Please complete both password fields.");
+    return;
+  }
+
+  if (newPassword.length < 6) {
+    msg("omPasswordMessage", "New password must be at least 6 characters.");
+    return;
+  }
+
+  try {
+    const credential = EmailAuthProvider.credential(
+      currentUser.email,
+      currentPassword
+    );
+
+    await reauthenticateWithCredential(currentUser, credential);
+    await updatePassword(currentUser, newPassword);
+
+    $("omCurrentPassword").value = "";
+    $("omNewPassword").value = "";
+
+    msg("omPasswordMessage", "Password changed successfully.");
+  } catch (error) {
+    msg("omPasswordMessage", friendlyError(error));
+  }
+}
+
+// ======================================
+// SET / CHANGE PIN
+// ======================================
+
+async function setOrChangePin() {
+  const length = Number($("omPinLength").value);
+
+  const firstPin = prompt(
+    `Create your ${length}-digit PIN:`
+  );
+
+  if (firstPin === null) return;
+
+  if (!new RegExp(`^\\d{${length}}$`).test(firstPin)) {
+    msg("omPinMessage", `Your PIN must contain exactly ${length} digits.`);
+    return;
+  }
+
+  const confirmPin = prompt("Confirm your PIN:");
+
+  if (confirmPin === null) return;
+
+  if (firstPin !== confirmPin) {
+    msg("omPinMessage", "PINs do not match. Please try again.");
+    return;
+  }
+
+  try {
+    await savePin(firstPin);
+
+    $("omLockToggle").value = "true";
+    $("omPinMessage").textContent =
+      `${length}-digit PIN saved successfully.`;
+
+    alert("Your PIN has been saved!");
+  } catch (error) {
+    msg("omPinMessage", "Unable to save PIN: " + error.message);
+  }
+}
+
+function changeLockSetting() {
+  if (!currentUser) return;
+
+  const enabled = $("omLockToggle").value === "true";
+
+  if (enabled && !getSavedPin()) {
+    $("omLockToggle").value = "false";
+    alert("Please set a PIN first.");
+    return;
+  }
+
+  localStorage.setItem(lockStorageKey(), String(enabled));
+
+  if (!enabled) {
+    $("omPinMessage").textContent = "App Lock is OFF.";
+  } else {
+    $("omPinMessage").textContent = "App Lock is ON.";
+  }
+}
+
+// ======================================
+// APP LOCK
+// ======================================
+
+function lockApp() {
+  if (!currentUser || !getSavedPin() || !isAppLockEnabled()) return;
+
+  $("ourMoneyPinLock").hidden = false;
+  $("omPinInput").value = "";
+  $("omPinInput").maxLength = getSavedPin().length;
+  $("omLockMessage").textContent = "";
+}
+
+async function unlockApp() {
+  const input = $("omPinInput").value;
+  const saved = getSavedPin();
+
+  if (!saved) {
+    $("ourMoneyPinLock").hidden = true;
+    return;
+  }
+
+  if (Date.now() < pinCooldownUntil) {
+    const seconds = Math.ceil((pinCooldownUntil - Date.now()) / 1000);
+    msg("omLockMessage", `Please wait ${seconds} seconds before trying again.`);
+    return;
+  }
+
+  if (!new RegExp(`^\\d{${saved.length}}$`).test(input)) {
+    msg("omLockMessage", `Enter your ${saved.length}-digit PIN.`);
+    return;
+  }
+
+  try {
+    const valid = await verifyPin(input);
+
+    if (!valid) {
+      pinAttempts++;
+
+      if (pinAttempts >= 5) {
+        pinCooldownUntil = Date.now() + 30000;
+        pinAttempts = 0;
+        msg("omLockMessage", "Too many incorrect attempts. Wait 30 seconds.");
+      } else {
+        msg("omLockMessage", "Incorrect PIN. Please try again.");
+      }
+
+      $("omPinInput").value = "";
+      return;
+    }
+
+    pinAttempts = 0;
+    $("ourMoneyPinLock").hidden = true;
+    $("omPinInput").value = "";
+  } catch (error) {
+    msg("omLockMessage", "Unable to verify PIN. Please try again.");
+  }
+}
+
+async function recoverForgottenPin() {
+  if (!currentUser?.email) return;
+
+  const confirmed = confirm(
+    "Forgot your PIN?\n\n" +
+    "We will send a password reset email to your registered email address. " +
+    "You will need to log in again."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await sendPasswordResetEmail(auth, currentUser.email);
+
+    localStorage.removeItem(pinStorageKey());
+    localStorage.removeItem(lockStorageKey());
+
+    alert(
+      "Password reset email sent!\n\n" +
+      "Please check your inbox and spam folder. You will now be logged out."
+    );
+
+    await signOut(auth);
+  } catch (error) {
+    alert(friendlyError(error));
+  }
+}
+
+// Lock immediately when app goes to background
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    lockApp();
+  }
+});
+
+window.addEventListener("pagehide", () => {
+  lockApp();
+});
+
+// ======================================
 // FORGOT PASSWORD
+// ======================================
+
 $("forgotPasswordBtn").onclick = async () => {
   const email = $("email").value.trim();
 
@@ -134,7 +804,10 @@ $("forgotPasswordBtn").onclick = async () => {
 
 $("expenseDate").value = new Date().toISOString().slice(0, 10);
 
+// ======================================
 // AUTHENTICATION
+// ======================================
+
 onAuthStateChanged(auth, async user => {
   cleanup();
 
@@ -147,11 +820,19 @@ onAuthStateChanged(auth, async user => {
   selectedPeriod = "";
 
   show("setupPanel", !user);
-  show("logoutBtn", !!user);
+  show("logoutBtn", false);
   show("walletSetup", false);
   show("dashboard", false);
 
+  $("ourMoneyPinLock").hidden = true;
+  $("ourMoneyMenu").hidden = true;
+  $("ourMoneySettings").hidden = true;
+
   if (!user) return;
+
+  if (getSavedPin() && isAppLockEnabled()) {
+    lockApp();
+  }
 
   try {
     const profile = await getDoc(doc(db, "profiles", user.uid));
@@ -162,13 +843,18 @@ onAuthStateChanged(auth, async user => {
     } else {
       show("walletSetup", true);
     }
+
+    updateMenuInfo();
   } catch (error) {
     show("walletSetup", true);
     msg("walletMessage", friendlyError(error));
   }
 });
 
+// ======================================
 // CREATE ACCOUNT
+// ======================================
+
 $("signupBtn").onclick = async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
@@ -192,7 +878,10 @@ $("signupBtn").onclick = async () => {
   }
 };
 
+// ======================================
 // LOGIN
+// ======================================
+
 $("loginBtn").onclick = async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
@@ -211,7 +900,10 @@ $("loginBtn").onclick = async () => {
   }
 };
 
+// ======================================
 // LOGOUT
+// ======================================
+
 $("logoutBtn").onclick = async () => {
   try {
     cleanup();
@@ -221,7 +913,10 @@ $("logoutBtn").onclick = async () => {
   }
 };
 
+// ======================================
 // CREATE SHARED WALLET
+// ======================================
+
 $("createWalletBtn").onclick = async () => {
   const name = $("displayName").value.trim();
 
@@ -268,12 +963,16 @@ $("createWalletBtn").onclick = async () => {
     alert("Your invite code is:\n\n" + code + "\n\nSend this privately to your partner.");
 
     startDashboard();
+    updateMenuInfo();
   } catch (error) {
     msg("walletMessage", friendlyError(error));
   }
 };
 
+// ======================================
 // JOIN WALLET
+// ======================================
+
 $("joinWalletBtn").onclick = async () => {
   const name = $("displayName").value.trim();
   const code = $("inviteCode").value.trim().toUpperCase();
@@ -335,12 +1034,16 @@ $("joinWalletBtn").onclick = async () => {
     householdId = profile.data().householdId;
 
     startDashboard();
+    updateMenuInfo();
   } catch (error) {
     msg("walletMessage", friendlyError(error));
   }
 };
 
+// ======================================
 // CUTOFF ACTION BUTTONS
+// ======================================
+
 function setupPeriodButtons() {
   if ($("periodActions")) return;
 
@@ -353,27 +1056,13 @@ function setupPeriodButtons() {
   `;
 
   actions.innerHTML = `
-    <button
-      id="editPeriodBtn"
-      type="button"
-      style="
-        flex:1;
-        background:#fbe9ed;
-        color:#c8758d;
-      "
-    >
+    <button id="editPeriodBtn" type="button"
+      style="flex:1;background:#fbe9ed;color:#c8758d">
       Edit Cutoff
     </button>
 
-    <button
-      id="deletePeriodBtn"
-      type="button"
-      style="
-        flex:1;
-        background:#f7eeee;
-        color:#b65f6c;
-      "
-    >
+    <button id="deletePeriodBtn" type="button"
+      style="flex:1;background:#f7eeee;color:#b65f6c">
       Delete Cutoff
     </button>
   `;
@@ -384,7 +1073,10 @@ function setupPeriodButtons() {
   $("deletePeriodBtn").onclick = removePeriod;
 }
 
+// ======================================
 // DASHBOARD
+// ======================================
+
 function startDashboard() {
   show("walletSetup", false);
   show("dashboard", true);
@@ -411,6 +1103,7 @@ function startDashboard() {
         `<option value="${escapeHtml(uid)}">${escapeHtml(member.name)}</option>`
       ).join("");
 
+      updateMenuInfo();
       render();
     },
     error => alert(friendlyError(error))
@@ -459,7 +1152,10 @@ function startDashboard() {
   );
 }
 
+// ======================================
 // CREATE CUTOFF
+// ======================================
+
 async function createPeriod() {
   const label = prompt("Cutoff label (example: January 1–15, 2027):");
 
@@ -482,7 +1178,10 @@ async function createPeriod() {
 
 $("newPeriodBtn").onclick = createPeriod;
 
+// ======================================
 // EDIT CUTOFF
+// ======================================
+
 async function editPeriod() {
   const period = periods.find(p => p.id === selectedPeriod);
 
@@ -491,10 +1190,7 @@ async function editPeriod() {
     return;
   }
 
-  const newLabel = prompt(
-    "Edit cutoff name:",
-    period.label || ""
-  );
+  const newLabel = prompt("Edit cutoff name:", period.label || "");
 
   if (newLabel === null) return;
 
@@ -518,7 +1214,10 @@ async function editPeriod() {
   }
 }
 
-// DELETE ALL DOCUMENTS IN BATCHES
+// ======================================
+// DELETE DOCUMENTS IN BATCHES
+// ======================================
+
 async function deleteDocumentsInBatches(snapshot) {
   const docs = snapshot.docs;
 
@@ -533,7 +1232,10 @@ async function deleteDocumentsInBatches(snapshot) {
   }
 }
 
+// ======================================
 // DELETE CUTOFF
+// ======================================
+
 async function removePeriod() {
   const period = periods.find(p => p.id === selectedPeriod);
 
@@ -543,13 +1245,11 @@ async function removePeriod() {
   }
 
   const confirmed = confirm(
-    `DELETE CUTOFF?\n\n` +
-    `${period.label}\n\n` +
+    `DELETE CUTOFF?\n\n${period.label}\n\n` +
     `This will permanently delete:\n` +
     `• All salaries recorded in this cutoff\n` +
     `• All expenses recorded in this cutoff\n\n` +
-    `Other cutoffs will NOT be affected.\n\n` +
-    `Are you sure?`
+    `Other cutoffs will NOT be affected.\n\nAre you sure?`
   );
 
   if (!confirmed) return;
@@ -563,29 +1263,15 @@ async function removePeriod() {
     unsubExpenses?.();
 
     const periodRef = doc(
-      db,
-      "households",
-      householdId,
-      "periods",
-      periodId
+      db, "households", householdId, "periods", periodId
     );
 
     const salariesRef = collection(
-      db,
-      "households",
-      householdId,
-      "periods",
-      periodId,
-      "salaries"
+      db, "households", householdId, "periods", periodId, "salaries"
     );
 
     const expensesRef = collection(
-      db,
-      "households",
-      householdId,
-      "periods",
-      periodId,
-      "expenses"
+      db, "households", householdId, "periods", periodId, "expenses"
     );
 
     const [salarySnapshot, expenseSnapshot] = await Promise.all([
@@ -595,7 +1281,6 @@ async function removePeriod() {
 
     await deleteDocumentsInBatches(salarySnapshot);
     await deleteDocumentsInBatches(expenseSnapshot);
-
     await deleteDoc(periodRef);
 
     salaries = {};
@@ -615,7 +1300,10 @@ async function removePeriod() {
   }
 }
 
+// ======================================
 // SELECT CUTOFF
+// ======================================
+
 $("periodSelect").onchange = event => {
   selectedPeriod = event.target.value;
   watchSalaries();
@@ -623,7 +1311,10 @@ $("periodSelect").onchange = event => {
   render();
 };
 
+// ======================================
 // WATCH SALARIES
+// ======================================
+
 function watchSalaries() {
   unsubSalaries?.();
   salaries = {};
@@ -657,7 +1348,10 @@ function watchSalaries() {
   );
 }
 
+// ======================================
 // EDIT SALARY
+// ======================================
+
 async function editSalary(uid) {
   if (!members[uid]) return;
 
@@ -681,13 +1375,8 @@ async function editSalary(uid) {
   try {
     await setDoc(
       doc(
-        db,
-        "households",
-        householdId,
-        "periods",
-        selectedPeriod,
-        "salaries",
-        uid
+        db, "households", householdId, "periods",
+        selectedPeriod, "salaries", uid
       ),
       {
         amount,
@@ -701,7 +1390,10 @@ async function editSalary(uid) {
   }
 }
 
+// ======================================
 // DELETE SALARY
+// ======================================
+
 async function removeSalary(uid) {
   if (!members[uid] || salaries[uid] === undefined) return;
 
@@ -714,13 +1406,8 @@ async function removeSalary(uid) {
   try {
     await deleteDoc(
       doc(
-        db,
-        "households",
-        householdId,
-        "periods",
-        selectedPeriod,
-        "salaries",
-        uid
+        db, "households", householdId, "periods",
+        selectedPeriod, "salaries", uid
       )
     );
 
@@ -730,21 +1417,22 @@ async function removeSalary(uid) {
   }
 }
 
+// ======================================
 // SALARY BUTTON EVENTS
+// ======================================
+
 $("salaryManagementList").addEventListener("click", event => {
   const editButton = event.target.closest("[data-edit-salary]");
   const deleteButton = event.target.closest("[data-delete-salary]");
 
-  if (editButton) {
-    editSalary(editButton.dataset.editSalary);
-  }
-
-  if (deleteButton) {
-    removeSalary(deleteButton.dataset.deleteSalary);
-  }
+  if (editButton) editSalary(editButton.dataset.editSalary);
+  if (deleteButton) removeSalary(deleteButton.dataset.deleteSalary);
 });
 
+// ======================================
 // WATCH EXPENSES
+// ======================================
+
 function watchExpenses() {
   unsubExpenses?.();
   expenses = [];
@@ -757,12 +1445,8 @@ function watchExpenses() {
   unsubExpenses = onSnapshot(
     query(
       collection(
-        db,
-        "households",
-        householdId,
-        "periods",
-        selectedPeriod,
-        "expenses"
+        db, "households", householdId, "periods",
+        selectedPeriod, "expenses"
       ),
       orderBy("date", "desc")
     ),
@@ -778,7 +1462,10 @@ function watchExpenses() {
   );
 }
 
+// ======================================
 // ADD EXPENSE
+// ======================================
+
 $("addExpenseBtn").onclick = async () => {
   const description = $("expenseDescription").value.trim();
   const amount = Number($("expenseAmount").value);
@@ -803,12 +1490,8 @@ $("addExpenseBtn").onclick = async () => {
   try {
     await addDoc(
       collection(
-        db,
-        "households",
-        householdId,
-        "periods",
-        selectedPeriod,
-        "expenses"
+        db, "households", householdId, "periods",
+        selectedPeriod, "expenses"
       ),
       {
         description,
@@ -830,7 +1513,10 @@ $("addExpenseBtn").onclick = async () => {
   }
 };
 
+// ======================================
 // EMPTY CUTOFF DISPLAY
+// ======================================
+
 function renderEmptyPeriod() {
   $("combinedIncome").textContent = money(0);
   $("totalExpenses").textContent = money(0);
@@ -851,7 +1537,10 @@ function renderEmptyPeriod() {
   msg("expenseMessage", "");
 }
 
+// ======================================
 // DISPLAY TOTALS
+// ======================================
+
 function render() {
   if (!selectedPeriod) {
     renderEmptyPeriod();
@@ -889,7 +1578,6 @@ function render() {
     $(`person${person}Balance`).textContent = money(balance);
   });
 
-  // SALARY MANAGEMENT
   $("salaryManagementList").innerHTML = list.length
     ? list.map(([uid, member]) => {
         const hasSalary = salaries[uid] !== undefined;
@@ -929,7 +1617,6 @@ function render() {
       }).join("")
     : '<p>No members found.</p>';
 
-  // EXPENSE LIST
   $("expenseCount").textContent = expenses.length + " item(s)";
 
   $("expenseList").innerHTML = expenses.length
@@ -957,13 +1644,8 @@ function render() {
       try {
         await deleteDoc(
           doc(
-            db,
-            "households",
-            householdId,
-            "periods",
-            selectedPeriod,
-            "expenses",
-            button.dataset.delete
+            db, "households", householdId, "periods",
+            selectedPeriod, "expenses", button.dataset.delete
           )
         );
       } catch (error) {
@@ -973,7 +1655,16 @@ function render() {
   });
 }
 
+// ======================================
+// INITIALIZE SECURITY UI
+// ======================================
+
+setupSecurityUI();
+
+// ======================================
 // SERVICE WORKER
+// ======================================
+
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
