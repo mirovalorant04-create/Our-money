@@ -542,6 +542,17 @@ function setupSecurityUI() {
       -webkit-text-fill-color:#493b3b !important;
       opacity:1 !important;
     }
+
+    /* FINAL override: keep the Combined Income and Total Expenses figures dark */
+    html[data-rumi-theme="dark"] #pageHome #combinedIncome,
+    html[data-rumi-theme="dark"] #pageHome #totalExpenses,
+    html[data-rumi-theme="dark"] #pageHome #combinedIncome *,
+    html[data-rumi-theme="dark"] #pageHome #totalExpenses * {
+      color: #493b3b !important;
+      -webkit-text-fill-color: #493b3b !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
     html[data-rumi-theme="dark"] #pageHome > div:has(> #combinedIncome) > p,
     html[data-rumi-theme="dark"] #pageHome > div:has(> #totalExpenses) > p {
       color:#8b7777 !important;
