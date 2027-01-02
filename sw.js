@@ -1,9 +1,9 @@
-const CACHE = "our-money-v10";
+const CACHE = "our-money-v11";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon.png?v=4"
+  "./icon.png?v=5"
 ];
 
 self.addEventListener("install", event => {
