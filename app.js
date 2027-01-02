@@ -946,9 +946,7 @@ async function recoverForgottenPin() {
   if (!currentUser?.email) return;
 
   const confirmed = confirm(
-    "Forgot your PIN?
-
-" +
+    "Forgot your PIN?\n\n" +
     "We will send a password reset email to your registered email address. " +
     "You will need to log in again."
   );
@@ -962,9 +960,7 @@ async function recoverForgottenPin() {
     localStorage.removeItem(lockStorageKey());
 
     alert(
-      "Password reset email sent!
-
-" +
+      "Password reset email sent!\n\n" +
       "Please check your inbox and spam folder. You will now be logged out."
     );
 
@@ -1646,13 +1642,9 @@ Are you sure?`
     msg("salaryMessage", "Cutoff and its records have been deleted.");
   } catch (error) {
     alert(
-      "Unable to delete cutoff.
-
-" +
+      "Unable to delete cutoff.\n\n" +
       friendlyError(error) +
-      "
-
-Please check your Firestore security rules."
+      "\n\nPlease check your Firestore security rules."
     );
 
     watchSalaries();
