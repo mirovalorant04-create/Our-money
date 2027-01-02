@@ -2,6 +2,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 
 import {
   getAuth,
+  browserLocalPersistence,
+  setPersistence,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -945,6 +947,13 @@ $("forgotPasswordBtn").onclick = async () => {
 };
 
 $("expenseDate").value = new Date().toISOString().slice(0, 10);
+
+// Keep Firebase sign-in persistent across app updates and Home Screen launches.
+try {
+  await setPersistence(auth, browserLocalPersistence);
+} catch (error) {
+  console.warn("Could not set browser-local auth persistence:", error);
+}
 
 // ======================================
 // AUTHENTICATION
@@ -1944,7 +1953,30 @@ setupSecurityUI();
 // ======================================
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  let appServiceWorkerRegistration;
+
+  const checkForAppUpdate = async () => {
+    if (!appServiceWorkerRegistration) return;
+    try {
+      await appServiceWorkerRegistration.update();
+    } catch (error) {
+      console.warn("RuMi update check failed:", error);
+    }
+  };
+
+  window.addEventListener("load", async () => {
+    try {
+      appServiceWorkerRegistration = await navigator.serviceWorker.register(
+        "./sw.js",
+        { updateViaCache: "none" }
+      );
+      await checkForAppUpdate();
+    } catch (error) {
+      console.warn("RuMi service worker registration failed:", error);
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkForAppUpdate();
   });
 }
