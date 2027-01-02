@@ -1,5 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#172b3a"/>
-  <path d="M256 390S95 290 95 180c0-65 85-100 161-25 76-75 161-40 161 25 0 110-161 210-161 210Z" fill="#f3b7c4"/>
-  <path d="M256 345S130 265 130 185c0-43 55-70 126-10 71-60 126-33 126 10 0 80-126 160-126 160Z" fill="#fff"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffaf6"/>
+      <stop offset="1" stop-color="#fbe9ed"/>
+    </linearGradient>
+    <linearGradient id="wallet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9a6b5"/>
+      <stop offset="1" stop-color="#c8758d"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="204" fill="#ffffff" opacity=".72"/>
+  <path d="M112 184c0-22 18-40 40-40h208c22 0 40 18 40 40v150c0 25-20 45-45 45H157c-25 0-45-20-45-45V184Z" fill="url(#wallet)"/>
+  <path d="M112 205h288v-32c0-16-13-29-29-29H152c-22 0-40 18-40 40v21Z" fill="#d8899e"/>
+  <path d="M112 226h288v94H112z" fill="#d98fa3" opacity=".45"/>
+  <rect x="302" y="235" width="119" height="78" rx="24" fill="#fffaf6"/>
+  <circle cx="340" cy="274" r="11" fill="#d98fa3"/>
+  <circle cx="371" cy="274" r="11" fill="#e9a6b5"/>
+  <path d="M158 144c0-31 25-56 56-56 18 0 34 9 44 23 10-14 26-23 44-23 31 0 56 25 56 56" fill="none" stroke="#c8758d" stroke-width="13" stroke-linecap="round" opacity=".9"/>
 </svg>
