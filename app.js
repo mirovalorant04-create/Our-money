@@ -576,6 +576,13 @@ function setupSecurityUI() {
     }
 
 
+    /* Match the Settings navigation label to the other inactive navigation labels. */
+    #bottomNav .nav-item[data-page="settings"],
+    #bottomNav .nav-item[data-page="settings"] span {
+      color: var(--muted) !important;
+      -webkit-text-fill-color: var(--muted) !important;
+    }
+
     /* Keep the Settings page title light in dark mode; navigation items share the same theme colors. */
     html[data-rumi-theme="dark"] #ourMoneySettings > .om-title {
       color: #f4e9ec !important;
