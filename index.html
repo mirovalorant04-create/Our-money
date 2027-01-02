@@ -5,14 +5,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fffaf6">
-
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Our Money">
 
   <title>Our Money ♡</title>
 
-  <!-- OUR MONEY APP ICON -->
   <link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=2">
   <link rel="icon" type="image/png" sizes="512x512" href="./icon.png?v=2">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -211,6 +209,29 @@
 
     #dashboard h2 { margin-top: 25px; }
 
+    .period-actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .period-actions button {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 8px;
+      font-size: 12px;
+    }
+
+    #editPeriodBtn {
+      background: var(--pink-light);
+      color: var(--pink-dark);
+    }
+
+    #deletePeriodBtn {
+      background: #f7eeee;
+      color: #b65f6c;
+    }
+
     .salary-management-card {
       padding: 15px;
       border: 1px solid var(--border);
@@ -380,9 +401,19 @@
         <select id="periodSelect">
           <option value="">Select cutoff</option>
         </select>
+
         <button id="newPeriodBtn" type="button" style="width:100%; margin-top:12px;">
           + New Cutoff
         </button>
+
+        <div class="period-actions">
+          <button id="editPeriodBtn" type="button">
+            Edit Cutoff
+          </button>
+          <button id="deletePeriodBtn" type="button">
+            Delete Cutoff
+          </button>
+        </div>
       </div>
 
       <h2>Our savings</h2>
@@ -449,6 +480,6 @@
 
   </main>
 
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
 </body>
 </html>
