@@ -1,4 +1,4 @@
-const CACHE = "our-money-v5";
+const CACHE = "our-money-v6";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -8,7 +8,7 @@ self.addEventListener("install", event => {
         "./",
         "./index.html",
         "./manifest.webmanifest",
-        "./icon.svg"
+        "./icon.png?v=2"
       ])
     )
   );
