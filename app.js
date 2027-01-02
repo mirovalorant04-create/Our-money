@@ -521,7 +521,7 @@ function setupSecurityUI() {
         <button id="omLogout" type="button" class="logout-option">Log Out</button>
       </div>
 
-      <div class="om-card" id="omProfileCard">
+      <div class="om-card" id="omAppearanceCard">\n        <h3>Appearance</h3>\n        <p class="om-muted">Choose how RuMi looks on this device.</p>\n        <label for="omThemeSelect">Display Mode</label>\n        <select id="omThemeSelect">\n          <option value="light">Light Mode</option>\n          <option value="dark">Dark Mode</option>\n          <option value="system">System Default</option>\n        </select>\n      </div>\n\n      <div class="om-card" id="omProfileCard">
         <h3>Profile Settings</h3>
 
         <label>Display Name</label>
@@ -620,7 +620,7 @@ function setupSecurityUI() {
     lockApp();
   };
 
-  $("omSaveName").onclick = saveProfileName;
+  $("omThemeSelect").onchange = () => {\n    const preference = $("omThemeSelect").value;\n    localStorage.setItem(themeStorageKey(), preference);\n    applyTheme(preference);\n  };\n\n  $("omSaveName").onclick = saveProfileName;
   $("omChangePassword").onclick = changeAccountPassword;
   $("omSetPin").onclick = setOrChangePin;
   $("omLockToggle").onchange = changeLockSetting;
